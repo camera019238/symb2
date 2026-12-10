@@ -1,4 +1,4 @@
-const CACHE_NAME = "simbolos-v5";
+const CACHE_NAME = "simbolos-v7";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -6,12 +6,13 @@ const STATIC_ASSETS = [
   "/download.html",
   "/tools.html",
   "/404.html",
-  "/UnicodeData.txt",
+  "/info-resources/UnicodeData.txt",
+  "/info-resources/Blocks.txt",
+  "/info-resources/es.xml",
   "/manifest.json",
   // Iconos principales SVG
-  "/icon.svg",
-  "/icon_dark.svg",
-  "/favicon.ico",
+  "/icon-512.svg",
+  "/icon-512-dark.svg",
   // Iconos de accesos directos y file handlers (SVG)
   "/icon_arcade.svg",
   "/icon_arrow.svg",
@@ -29,6 +30,7 @@ const STATIC_ASSETS = [
   // Fuentes locales
   "/fonts/syne-variable.ttf",
   "/fonts/dm-mono-regular.ttf",
+  "/fonts/dm-mono-400.woff2",
   "/fonts/noto-music.ttf",
   "/fonts/noto-sans-math.ttf",
   "/fonts/noto-sans-symbols.ttf",
@@ -48,7 +50,6 @@ const FONT_DOMAINS = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      // Cachear lo que esté disponible, ignorar fallos individuales
       return Promise.allSettled(
         STATIC_ASSETS.map((url) =>
           cache.add(url).catch((e) => console.warn("[SW] No se pudo cachear:", url, e))
@@ -74,9 +75,7 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// ── BLOQUEAR EXTENSIONES ─────────────────────────────────────
-// Las extensiones de Chrome inyectan requests desde chrome-extension://
-// El SW puede interceptarlos y rechazarlos
+// ── FETCH ────────────────────────────────────────────────────
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
 
@@ -88,8 +87,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Ignorar peticiones no-GET
-  if (event.request.method !== "GET") return;
+  // Ignorar peticiones no-HTTP(S) y no-GET
+  if (!url.protocol.startsWith("http") || event.request.method !== "GET") return;
+
+  // No cachear endpoints de API, Functions ni analytics/challenge de Cloudflare
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/functions/") || url.pathname.startsWith("/cdn-cgi/") || url.hostname.includes("cloudflareinsights.com")) {
+    return;
+  }
 
   // Fuentes de Google: cache-first con fallback de red
   if (FONT_DOMAINS.some((d) => url.hostname.includes(d))) {
@@ -97,14 +101,23 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // UnicodeData.txt: cache-first (es grande y no cambia)
-  if (url.pathname.endsWith("UnicodeData.txt")) {
+  // Solo manejar caché para mismo origen a partir de aquí
+  if (url.origin !== self.location.origin) return;
+
+  // Datos Unicode y fuentes locales: cache-first
+  if (url.pathname.startsWith("/info-resources/") || url.pathname.startsWith("/fonts/")) {
     event.respondWith(cacheFirst(event.request));
     return;
   }
 
-  // HTML principal: network-first para tener siempre la última versión
-  if (url.pathname.endsWith(".html") || url.pathname === "/" || url.pathname.endsWith("/")) {
+  // HTML principal y Pretty URLs de Cloudflare Pages: network-first
+  const isHtmlNav =
+    event.request.mode === "navigate" ||
+    (event.request.headers.get("accept") || "").includes("text/html") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname === "/" ||
+    url.pathname.endsWith("/");
+  if (isHtmlNav) {
     event.respondWith(networkFirst(event.request));
     return;
   }
@@ -126,7 +139,7 @@ async function cacheFirst(request) {
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (response.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }
@@ -139,14 +152,16 @@ async function cacheFirst(request) {
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (response.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }
     return response;
   } catch {
     const cached = await caches.match(request);
-    return cached || new Response("Sin conexión.", { status: 503 });
+    if (cached) return cached;
+    const offline404 = await caches.match("/404.html");
+    return offline404 || new Response("Sin conexión.", { status: 503 });
   }
 }
 
@@ -155,7 +170,7 @@ async function staleWhileRevalidate(request) {
   const cached = await cache.match(request);
 
   const fetchPromise = fetch(request).then((response) => {
-    if (response.ok) cache.put(request, response.clone());
+    if (response.status === 200) cache.put(request, response.clone());
     return response;
   }).catch(() => null);
 
@@ -166,7 +181,6 @@ async function staleWhileRevalidate(request) {
 self.addEventListener("message", (event) => {
   if (!event.data) return;
 
-  // Forzar update
   if (event.data === "skipWaiting") {
     self.skipWaiting();
     return;
@@ -174,13 +188,11 @@ self.addEventListener("message", (event) => {
 
   const { type, url } = event.data;
 
-  // Abrir una nueva tab/ventana dentro de la PWA
   if (type === "openTab" && url) {
     event.waitUntil(self.clients.openWindow(url));
     return;
   }
 
-  // Navegar en el cliente actual
   if (type === "navigate" && url) {
     event.waitUntil(
       event.source.navigate(url).catch(() => self.clients.openWindow(url))
@@ -188,7 +200,6 @@ self.addEventListener("message", (event) => {
     return;
   }
 
-  // Broadcast a todos los clientes (ej. para sincronizar favoritos)
   if (type === "broadcast") {
     event.waitUntil(
       self.clients.matchAll({ type: "window" }).then(clients =>
@@ -198,7 +209,6 @@ self.addEventListener("message", (event) => {
     return;
   }
 
-  // App Badge — número de favoritos en el icono de la app
   if (type === "setBadge") {
     const count = event.data.count || 0;
     if ("setAppBadge" in self.navigator) {
@@ -213,23 +223,21 @@ self.addEventListener("message", (event) => {
 // ── NOTIFICACIONES de background sync (futura) ───────────────
 self.addEventListener("sync", (event) => {
   if (event.tag === "sync-favorites") {
-    // Placeholder para sincronización futura de favoritos
     console.log("[SW] sync-favorites");
   }
 });
 
 // ── PERIODIC BACKGROUND SYNC ─────────────────────────────────
-// Refresca el cache de UnicodeData.txt en background (ChromeOS/Chrome)
 self.addEventListener("periodicsync", (event) => {
   if (event.tag === "refresh-unicode-data") {
     event.waitUntil(
-      fetch("/UnicodeData.txt", { cache: "no-cache" }).then(response => {
+      fetch("/info-resources/UnicodeData.txt", { cache: "no-cache" }).then(response => {
         if (response.ok) {
           return caches.open(CACHE_NAME).then(cache =>
-            cache.put("/UnicodeData.txt", response)
+            cache.put("/info-resources/UnicodeData.txt", response)
           );
         }
-      }).catch(() => {}) // Sin red: silenciar
+      }).catch(() => {})
     );
   }
 

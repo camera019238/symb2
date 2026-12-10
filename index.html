@@ -3,30 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <title>Símbolos — Inicio</title>
+<meta name="description" content="Catálogo de símbolos Unicode — música, matemáticas, flechas, emoji, escrituras antiguas y herramientas.">
+<meta property="og:title" content="Símbolos">
+<meta property="og:description" content="Catálogo de símbolos Unicode — música, matemáticas, flechas, emoji, escrituras antiguas y herramientas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Símbolos">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="/icon-512.svg">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="/icon-512-dark.svg" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg">
 <script>
   (function() {
     const s = document.createElement('style');
     if (navigator.onLine) {
-      s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=DM+Mono:ital,wght@0,400;0,500&display=swap');";
+      s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500&display=swap');";
     } else {
       s.textContent = `
         @font-face { font-family:'Syne'; src:url('fonts/syne-variable.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
+        @font-face { font-family:'Plus Jakarta Sans'; src:url('fonts/noto-sans.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
         @font-face { font-family:'DM Mono'; src:url('fonts/dm-mono-regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
       `;
     }
@@ -126,7 +125,7 @@
   }
 
   body {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -362,7 +361,7 @@
     filter: drop-shadow(0 2px 8px var(--accent-glow));
   }
   .card-title { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
-  .card-desc  { font-size: 13px; color: var(--text2); line-height: 1.5; font-weight: 400; }
+  .card-desc  { font-family: 'Plus Jakarta Sans', 'Syne', sans-serif; font-size: 13px; color: var(--text2); line-height: 1.5; font-weight: 400; }
   .card-arrow {
     margin-top: auto;
     font-size: 20px;
@@ -496,7 +495,7 @@
 </section>
 
 <footer>
-  <a href="simbolos.pages.dev">simbolos.pages.dev</a> · v5.2.86 · Jesse He · 2026
+  <a href="https://simbolos.pages.dev" target="_blank" rel="noopener">simbolos.pages.dev</a> · v5.2.86 · Jesse He · 2026
 </footer>
 
 <script>

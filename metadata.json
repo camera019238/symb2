@@ -1,5 +1,8 @@
 {
   "name": "Símbolos",
   "description": "Unicode symbols, emoji, math, and font explorer tool",
-  "capabilities": []
+  "capabilities": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

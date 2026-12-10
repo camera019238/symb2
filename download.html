@@ -9,23 +9,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Símbolos">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192-dark.png" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png" media="(prefers-color-scheme: light)">
-<link rel="icon" type="image/png" sizes="32x32" href="icon-32-dark.png" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-512.svg">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="/icon-512-dark.svg" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg">
 <script>
   (function() {
     const s = document.createElement('style');
     if (navigator.onLine) {
-      s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=DM+Mono:ital,wght@0,400;0,500&display=swap');";
+      s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500&display=swap');";
     } else {
       s.textContent = `
         @font-face { font-family:'Syne';   src:url('fonts/syne-variable.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
+        @font-face { font-family:'Plus Jakarta Sans'; src:url('fonts/noto-sans.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
         @font-face { font-family:'DM Mono';src:url('fonts/dm-mono-regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
       `;
     }
@@ -69,7 +66,7 @@
   @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
 
   body {
-    font-family: 'Syne', sans-serif;
+    font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -195,7 +192,7 @@
     color: white;
     border: none;
     border-radius: 13px;
-    font-family: 'Syne', sans-serif;
+    font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
     font-size: 15px;
     font-weight: 700;
     cursor: pointer;
@@ -237,7 +234,7 @@
     border-radius: 11px;
     background: var(--surface2);
     color: var(--text2);
-    font-family: 'Syne', sans-serif;
+    font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;
