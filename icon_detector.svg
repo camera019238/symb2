@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Fondo exterior oscuro con esquinas redondeadas -->
+  <rect x="0" y="0" width="512" height="512" rx="115" ry="115" fill="#0F111A"/>
+  
+  <!-- Círculo interiorm marrón/naranja oscuro con borde -->
+  <circle cx="256" cy="256" r="185" fill="#291E16" stroke="#7C461F" stroke-width="6"/>
+
+  <!-- Texto "det" en naranja -->
+  <text x="256" y="295" 
+        font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+        font-size="150" 
+        font-weight="900" 
+        fill="#FF9138" 
+        text-anchor="middle">det</text>
+</svg>

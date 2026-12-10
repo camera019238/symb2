@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Fondo exterior oscuro con esquinas redondeadas -->
+  <rect x="0" y="0" width="512" height="512" rx="115" ry="115" fill="#0F111A"/>
+  
+  <!-- Círculo interior cian oscuro con borde -->
+  <circle cx="256" cy="256" r="185" fill="#0D222A" stroke="#0F5A6E" stroke-width="6"/>
+
+  <!-- Estrella cian neón -->
+  <polygon points="256,160 286,228 360,235 304,284 320,358 256,320 192,358 208,284 152,235 226,228" fill="#00C4EE"/>
+</svg>

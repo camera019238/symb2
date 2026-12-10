@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Fondo exterior oscuro con esquinas redondeadas -->
+  <rect x="0" y="0" width="512" height="512" rx="115" ry="115" fill="#0F111A"/>
+  
+  <!-- Círculo interior violeta oscuro con borde -->
+  <circle cx="256" cy="256" r="185" fill="#1E1731" stroke="#4E338A" stroke-width="6"/>
+
+  <!-- Dado violeta brillante -->
+  <!-- Cuerpo del dado con bordes redondeados -->
+  <rect x="156" y="156" width="200" height="200" rx="45" ry="45" fill="none" stroke="#8B5CF6" stroke-width="22"/>
+  <!-- Puntos del dado (valor 3 en diagonal) -->
+  <circle cx="206" cy="206" r="18" fill="#8B5CF6"/>
+  <circle cx="256" cy="256" r="18" fill="#8B5CF6"/>
+  <circle cx="306" cy="306" r="18" fill="#8B5CF6"/>
+</svg>

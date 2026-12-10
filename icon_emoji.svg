@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <!-- Fondo exterior oscuro con esquinas redondeadas -->
+  <rect x="0" y="0" width="512" height="512" rx="115" ry="115" fill="#0F111A"/>
+  
+  <!-- Círculo interior marrón/naranja oscuro con borde -->
+  <circle cx="256" cy="256" r="185" fill="#2B1A14" stroke="#87411B" stroke-width="6"/>
+
+  <!-- Cara sonriente emoji naranja neón -->
+  <!-- Contorno de la cara -->
+  <circle cx="256" cy="256" r="100" fill="none" stroke="#FF7E21" stroke-width="20"/>
+  <!-- Ojos -->
+  <circle cx="215" cy="225" r="14" fill="#FF7E21"/>
+  <circle cx="297" cy="225" r="14" fill="#FF7E21"/>
+  <!-- Sonrisa -->
+  <path d="M 205 265 A 55 55 0 0 0 307 265" fill="none" stroke="#FF7E21" stroke-width="18" stroke-linecap="round"/>
+</svg>
