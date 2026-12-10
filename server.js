@@ -131,11 +131,7 @@ app.use(['/functions', '/server.js', '/package.json', '/package-lock.json', '/.e
   res.status(404).sendFile(path.join(__dirname, '404.html'));
 });
 
-// Match Cloudflare Pages _redirects
-app.get(['/search.html', '/search'], (req, res) => {
-  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-  res.redirect(301, '/simbolos.html' + qs);
-});
+// Pretty URLs for static pages (including /search -> /search.html) are handled by express.static below.
 
 // Match Cloudflare Pages _headers for SW and manifest
 app.get('/sw.js', (req, res, next) => {

@@ -1,8 +1,9 @@
-const CACHE_NAME = "simbolos-v7";
+const CACHE_NAME = "simbolos-v8";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/simbolos.html",
+  "/search.html",
   "/download.html",
   "/tools.html",
   "/404.html",
@@ -243,7 +244,7 @@ self.addEventListener("periodicsync", (event) => {
 
   if (event.tag === "refresh-pages") {
     event.waitUntil(
-      Promise.all(["/simbolos.html", "/tools.html", "/index.html"].map(url =>
+      Promise.all(["/simbolos.html", "/search.html", "/tools.html", "/index.html"].map(url =>
         fetch(url, { cache: "no-cache" }).then(r => {
           if (r.ok) caches.open(CACHE_NAME).then(c => c.put(url, r));
         }).catch(() => {})

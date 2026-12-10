@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Buscar e Inspeccionar Símbolos — Símbolos</title>
+<meta name="description" content="Buscador avanzado e inspector detallado de caracteres Unicode: códigos hexadecimales, HTML, CSS, JS, UTF-8, UTF-16, bloques y descripciones CLDR.">
+<meta property="og:title" content="Buscar e Inspeccionar Símbolos — Símbolos">
+<meta property="og:description" content="Buscador avanzado e inspector detallado de caracteres Unicode.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Símbolos">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-512.svg">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="/icon-512-dark.svg" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/icon-512.svg">
+<script>
+  (function() {
+    const s = document.createElement('style');
+    if (navigator.onLine) {
+      s.textContent = "@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,400;0,500&display=swap');";
+    } else {
+      s.textContent = `
+        @font-face { font-family:'Syne'; src:url('/fonts/syne-variable.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
+        @font-face { font-family:'Plus Jakarta Sans'; src:url('/fonts/noto-sans.ttf') format('truetype'); font-weight:400 800; font-style:normal; font-display:swap; }
+        @font-face { font-family:'DM Mono'; src:url('/fonts/dm-mono-regular.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      `;
+    }
+    document.head.appendChild(s);
+
+    const sym = document.createElement('style');
+    sym.textContent = `
+      @font-face { font-family:'Noto Music';          src:url('/fonts/noto-music.ttf')         format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'Noto Sans Math';      src:url('/fonts/noto-sans-math.ttf')     format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'Noto Sans Symbols';   src:url('/fonts/noto-sans-symbols.ttf')  format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'Noto Sans Symbols 2'; src:url('/fonts/noto-sans-symbols2.ttf') format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'Noto Emoji';          src:url('/fonts/noto-emoji.ttf')         format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'Noto Sans';           src:url('/fonts/noto-sans.ttf')          format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+      @font-face { font-family:'STIX Two Math';       src:url('/fonts/stix-two-math.ttf')      format('truetype'); font-weight:400; font-style:normal; font-display:swap; }
+    `;
+    document.head.appendChild(sym);
+  })();
+</script>
+<style>
+:root {
+  --bg:        #f4f2ee;
+  --bg2:       #ebe8e0;
+  --surface:   #ffffff;
+  --surface2:  #f0ede6;
+  --surface3:  #e8e4db;
+  --border:    #d6d1c8;
+  --border2:   #c9c3b8;
+  --text:      #18150f;
+  --text2:     #6a6158;
+  --text3:     #9c9288;
+  --accent:    #4f46e5;
+  --accent-h:  #6366f1;
+  --accent-lo: rgba(79,70,229,0.12);
+  --accent2:   #06b6d4;
+  --accent3:   #0ea5e9;
+  --accent-glow: rgba(79,70,229,0.30);
+  --green:  #16a34a;
+  --red:    #dc2626;
+  --amber:  #d97706;
+  --shadow:    rgba(0,0,0,0.06);
+  --shadow2:   rgba(0,0,0,0.14);
+  --glass-bg:  rgba(255,255,255,0.74);
+  --glass-border: rgba(255,255,255,0.55);
+  --lg-blur: 24px;
+  --lg-sat: 190%;
+  --lg-alpha: 0.72;
+  --lg-spec: 0.24;
+  --lg-radius: 18px;
+  --sym-font: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Music', 'Noto Emoji', 'Noto Sans', 'Plus Jakarta Sans', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #08090f;
+    --bg2:       #0e1019;
+    --surface:   #131621;
+    --surface2:  #191d2d;
+    --surface3:  #1f2438;
+    --border:    #252b40;
+    --border2:   #2e3652;
+    --text:      #edeef5;
+    --text2:     #818aab;
+    --text3:     #5a6180;
+    --accent:    #6366f1;
+    --accent-h:  #818cf8;
+    --accent-lo: rgba(99,102,241,0.15);
+    --accent2:   #22d3ee;
+    --accent3:   #38bdf8;
+    --accent-glow: rgba(99,102,241,0.38);
+    --green:  #22c55e;
+    --red:    #f87171;
+    --amber:  #fbbf24;
+    --shadow:    rgba(0,0,0,0.3);
+    --shadow2:   rgba(0,0,0,0.5);
+    --glass-bg:  rgba(19,22,33,0.82);
+    --glass-border: rgba(255,255,255,0.08);
+  }
+}
+
+body[data-theme="ocean"] {
+  --bg:#0a1628;--bg2:#0d1e38;--surface:#0f2347;--surface2:#162d58;--surface3:#1b3768;
+  --border:#1e3a6e;--border2:#28497f;--text:#e0eeff;--text2:#7aaad4;--text3:#5581ae;
+  --accent:#38bdf8;--accent-h:#7dd3fc;--accent2:#7dd3fc;--accent3:#0ea5e9;
+  --accent-lo:rgba(56,189,248,0.15);--accent-glow:rgba(56,189,248,0.35);
+  --shadow:rgba(0,0,0,0.45);--shadow2:rgba(0,0,0,0.65);
+  --glass-bg:rgba(15,35,71,0.82);--glass-border:rgba(255,255,255,0.08);
+}
+body[data-theme="forest"] {
+  --bg:#0a1a0e;--bg2:#0e2213;--surface:#112b18;--surface2:#183b22;--surface3:#1e492a;
+  --border:#1e4d2a;--border2:#286237;--text:#d4f0da;--text2:#6daa7f;--text3:#4b8560;
+  --accent:#4ade80;--accent-h:#86efac;--accent2:#86efac;--accent3:#22c55e;
+  --accent-lo:rgba(74,222,128,0.15);--accent-glow:rgba(74,222,128,0.35);
+  --shadow:rgba(0,0,0,0.45);--shadow2:rgba(0,0,0,0.65);
+  --glass-bg:rgba(17,43,24,0.82);--glass-border:rgba(255,255,255,0.08);
+}
+body[data-theme="ember"] {
+  --bg:#1a0a08;--bg2:#220e0b;--surface:#2b1108;--surface2:#3d180d;--surface3:#4c1f11;
+  --border:#5c230f;--border2:#722d15;--text:#fde8d8;--text2:#c4775a;--text3:#97583f;
+  --accent:#f97316;--accent-h:#fb923c;--accent2:#fb923c;--accent3:#ea580c;
+  --accent-lo:rgba(249,115,22,0.15);--accent-glow:rgba(249,115,22,0.35);
+  --shadow:rgba(0,0,0,0.45);--shadow2:rgba(0,0,0,0.65);
+  --glass-bg:rgba(43,17,8,0.82);--glass-border:rgba(255,255,255,0.08);
+}
+body[data-theme="violet"] {
+  --bg:#0e0820;--bg2:#130a2e;--surface:#180d38;--surface2:#211050;--surface3:#291764;
+  --border:#321a70;--border2:#41248a;--text:#ede0ff;--text2:#9e7bc4;--text3:#75569a;
+  --accent:#a855f7;--accent-h:#c084fc;--accent2:#c084fc;--accent3:#9333ea;
+  --accent-lo:rgba(168,85,247,0.15);--accent-glow:rgba(168,85,247,0.35);
+  --shadow:rgba(0,0,0,0.45);--shadow2:rgba(0,0,0,0.65);
+  --glass-bg:rgba(24,13,56,0.82);--glass-border:rgba(255,255,255,0.08);
+}
+body[data-theme="mono"] {
+  --bg:#0a0a0a;--bg2:#111;--surface:#1a1a1a;--surface2:#222;--surface3:#2b2b2b;
+  --border:#333;--border2:#404040;--text:#f0f0f0;--text2:#888;--text3:#666;
+  --accent:#e0e0e0;--accent-h:#fff;--accent2:#ccc;--accent3:#bbb;
+  --accent-lo:rgba(224,224,224,0.15);--accent-glow:rgba(224,224,224,0.35);
+  --shadow:rgba(0,0,0,0.45);--shadow2:rgba(0,0,0,0.65);
+  --glass-bg:rgba(26,26,26,0.82);--glass-border:rgba(255,255,255,0.08);
+}
+body[data-theme="light"] {
+  --bg:        #f4f2ee;
+  --bg2:       #ebe8e0;
+  --surface:   #ffffff;
+  --surface2:  #f0ede6;
+  --surface3:  #e8e4db;
+  --border:    #d6d1c8;
+  --border2:   #c9c3b8;
+  --text:      #18150f;
+  --text2:     #6a6158;
+  --text3:     #9c9288;
+  --accent:    #4f46e5;
+  --accent-h:  #6366f1;
+  --accent-lo: rgba(79,70,229,0.12);
+  --accent2:   #06b6d4;
+  --accent3:   #0ea5e9;
+  --accent-glow: rgba(79,70,229,0.30);
+  --green:  #16a34a;
+  --red:    #dc2626;
+  --amber:  #d97706;
+  --shadow:    rgba(0,0,0,0.06);
+  --shadow2:   rgba(0,0,0,0.14);
+  --glass-bg:  rgba(255,255,255,0.74);
+  --glass-border: rgba(255,255,255,0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+* { scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+::selection { background: var(--accent-lo); color: var(--accent-h); }
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+.orb-1 {
+  width: 65vw; height: 65vw;
+  top: -26vw; left: -16vw;
+  background: radial-gradient(ellipse at center, rgba(99,102,241,0.20) 0%, rgba(79,70,229,0.08) 45%, transparent 70%);
+}
+.orb-2 {
+  width: 50vw; height: 50vw;
+  bottom: -18vw; right: -12vw;
+  background: radial-gradient(ellipse at center, rgba(168,85,247,0.16) 0%, rgba(56,189,248,0.08) 45%, transparent 70%);
+}
+body.hide-bg-orbs .orb { display: none; }
+
+/* ── TOP BAR (3-zone contract) ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: color-mix(in srgb, var(--bg2) 82%, transparent);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border-bottom: 1px solid var(--border);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,calc(var(--lg-spec) * 0.25));
+}
+.hdr-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.logo {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.logo span {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hdr-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.hdr-link {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text2);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 4px 0;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.hdr-link:hover {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.hdr-cta {
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 16px var(--accent-glow);
+  transition: transform 0.15s cubic-bezier(0.16,1,0.3,1), background 0.15s;
+}
+.hdr-cta:hover { background: var(--accent-h); transform: translateY(-1px); }
+.hdr-cta:active { transform: scale(0.97); }
+.hdr-cta:focus-visible, button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── WORKSPACE CONTAINER ── */
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* ── SEARCH CONSOLE ── */
+.search-panel {
+  background: color-mix(in srgb, var(--surface) calc(var(--lg-alpha) * 100%), transparent);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border: 1px solid color-mix(in srgb, var(--border) 65%, rgba(255,255,255,var(--lg-spec)));
+  border-radius: var(--lg-radius);
+  padding: 24px;
+  box-shadow: 0 16px 40px var(--shadow), inset 0 1px 0 rgba(255,255,255,calc(var(--lg-spec) * 0.7));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.search-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.search-title {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.6px;
+  text-wrap: balance;
+}
+.search-status {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+}
+.search-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.search-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 4px 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.search-input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-lo);
+}
+.search-prefix {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  padding: 10px 4px;
+  outline: none;
+}
+#search-input::placeholder { color: var(--text3); }
+.search-clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--text2);
+  font-size: 15px;
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: 8px;
+  display: none;
+}
+.search-clear-btn.show { display: inline-flex; }
+.search-clear-btn:hover { color: var(--text); background: var(--surface2); }
+.btn-secondary {
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-lo);
+}
+.search-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  padding: 7px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text2);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+.seg-btn:hover { color: var(--text); }
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.quick-examples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text2);
+}
+.ex-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+.ex-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── MULTI-CHARACTER SEQUENCE STRIP ── */
+.seq-strip {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.seq-strip.show { display: flex; }
+.seq-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.seq-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seq-char-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.seq-char-btn .sc-glyph {
+  font-family: var(--sym-font);
+  font-size: 20px;
+  line-height: 1;
+}
+.seq-char-btn.active, .seq-char-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-lo);
+}
+
+/* ── SYMBOL DETAIL INSPECTOR (multi-column zoom responsive) ── */
+#detail-section {
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+}
+#detail-section.show { display: flex; }
+
+.detail-card {
+  background: color-mix(in srgb, var(--surface) calc(var(--lg-alpha) * 100%), transparent);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border: 1px solid color-mix(in srgb, var(--border) 65%, rgba(255,255,255,var(--lg-spec)));
+  border-radius: var(--lg-radius);
+  padding: 24px;
+  box-shadow: 0 18px 44px var(--shadow), inset 0 1px 0 rgba(255,255,255,calc(var(--lg-spec) * 0.7));
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+#detail-section[data-cols="2"] .detail-card {
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+}
+#detail-section[data-cols="3"] .detail-card {
+  grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+}
+
+.detail-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.specimen-stage {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  min-height: 176px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#detail-glyph {
+  font-family: var(--sym-font);
+  font-size: 88px;
+  line-height: 1.05;
+  color: var(--text);
+  user-select: text;
+  -webkit-user-select: text;
+  word-break: break-word;
+  text-align: center;
+}
+.font-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.font-select-row label {
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.font-select-row select {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+}
+.detail-meta-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.detail-name {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  line-height: 1.25;
+  word-break: break-word;
+}
+.detail-subline {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.detail-cldr-tts {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+}
+.detail-kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.kw-btn {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11.5px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.kw-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.detail-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.act-btn {
+  padding: 10px 12px;
+  min-height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.15s;
+}
+.act-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-lo); }
+.act-btn.primary {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.act-btn.primary:hover { background: var(--accent-h); color: #fff; }
+.act-btn.fav-on {
+  border-color: #f59e0b;
+  color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 12%, transparent);
+}
+.act-btn.copied {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
+/* Data Columns */
+.detail-data {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+#detail-section[data-cols="2"] .meta-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#detail-section[data-cols="3"] .meta-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.meta-cell {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.meta-cell.wide { grid-column: 1 / -1; }
+.meta-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.meta-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+}
+.meta-copy-mini {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: var(--text2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.meta-copy-mini:hover { border-color: var(--accent); color: var(--accent); }
+.meta-copy-mini.copied { border-color: var(--green); background: var(--green); color: #fff; }
+.meta-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.meta-val-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s;
+}
+.meta-val-btn:hover { text-decoration-color: var(--accent); }
+
+/* ── SECTIONS & EXACT .box GRID ── */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.section-heading {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+.section-meta {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.box {
+  background: color-mix(in srgb, var(--surface) calc(var(--lg-alpha) * 100%), transparent);
+  backdrop-filter: blur(calc(var(--lg-blur) * 0.45)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.45)) saturate(var(--lg-sat));
+  border: 1px solid var(--border);
+  border-radius: var(--lg-radius);
+  padding: 20px 10px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,calc(var(--lg-spec) * 0.55)), 0 4px 14px rgba(0,0,0,0.08);
+}
+.box:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,calc(var(--lg-spec) * 1.15)), 0 10px 28px var(--accent-glow);
+  border-color: var(--accent);
+}
+.box:active { transform: scale(0.97); }
+
+.symbol {
+  font-family: var(--sym-font);
+  font-size: 42px;
+  line-height: 1;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sym-name {
+  font-family: 'Plus Jakarta Sans', 'Syne', sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text2);
+  text-align: center;
+  line-height: 1.3;
+  word-break: break-word;
+  max-height: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+}
+.box-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+.copy-btn, .info-btn {
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  transition: background 0.15s, transform 0.15s;
+}
+.copy-btn {
+  background: color-mix(in srgb, var(--accent3) 15%, transparent);
+  color: var(--accent3);
+}
+.copy-btn:hover { background: color-mix(in srgb, var(--accent3) 25%, transparent); }
+.copy-btn.copied { background: var(--green); color: #fff; }
+.info-btn {
+  background: color-mix(in srgb, var(--accent2) 15%, transparent);
+  color: color-mix(in srgb, var(--accent2) 80%, var(--text));
+}
+.info-btn:hover { background: color-mix(in srgb, var(--accent2) 25%, transparent); }
+.fav-star-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--border2) 85%, transparent);
+  transition: transform 0.15s, color 0.15s;
+  z-index: 2;
+}
+.fav-star-btn:hover { transform: scale(1.25); color: #f59e0b; }
+.fav-star-btn.starred { color: #f59e0b; }
+
+/* ── BLOCK DIRECTORY & EMPTY / LOADING STATES ── */
+.blocks-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.block-btn {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) calc(var(--lg-alpha) * 100%), transparent);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+.block-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-lo);
+  transform: translateY(-2px);
+}
+.block-btn-name {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.block-btn-range {
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  background: color-mix(in srgb, var(--surface) calc(var(--lg-alpha) * 100%), transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--lg-radius);
+  padding: 32px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty-state p {
+  color: var(--text2);
+  font-size: 14px;
+  max-width: 480px;
+}
+
+/* ── AI MODAL OVERLAY ── */
+#ai-chat-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.52);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 75000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+#ai-chat-overlay.open { display: flex; }
+#ai-chat-card {
+  width: 100%;
+  max-width: 680px;
+  height: min(82vh, 720px);
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat));
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+  overflow: hidden;
+}
+.ai-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.ai-chat-title-wrap { display: flex; align-items: center; gap: 10px; }
+.ai-avatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #a855f7);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px;
+}
+.ai-chat-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; }
+.ai-chat-sub { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); }
+.ai-chat-actions { display: flex; gap: 6px; }
+.icon-btn {
+  min-width: 36px; min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.ai-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ai-msg { display: flex; flex-direction: column; gap: 8px; max-width: 96%; }
+.ai-msg.user { align-self: flex-end; align-items: flex-end; }
+.ai-msg.bot { align-self: flex-start; align-items: flex-start; width: 100%; }
+.ai-bubble {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.ai-msg.user .ai-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.ai-msg.bot .ai-bubble { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+.ai-box-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+.ai-box-grid .symbol.ai-sym-snippet {
+  font-size: 15px !important;
+  font-family: 'DM Mono', monospace !important;
+  line-height: 1.3;
+  word-break: break-word;
+  padding: 0 4px;
+}
+.ai-chat-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+#ai-chat-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13.5px;
+  outline: none;
+}
+#ai-chat-input:focus { border-color: var(--accent); }
+#ai-chat-send {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 11px;
+  padding: 0 18px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+#ai-chat-send:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 12px 32px var(--shadow2);
+  z-index: 90000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 720px) {
+  .hdr-inner { padding: 12px 16px; gap: 12px; }
+  .hdr-nav { gap: 14px; overflow-x: auto; scrollbar-width: none; }
+  .hdr-nav::-webkit-scrollbar { display: none; }
+  main { padding: 18px 16px 48px; }
+  .search-panel, .detail-card { padding: 16px; }
+  .search-form { flex-wrap: wrap; }
+  .btn-secondary { width: 100%; justify-content: center; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 9px; }
+  #ai-chat-overlay { padding: 0; align-items: flex-end; }
+  #ai-chat-card { border-radius: 20px 20px 0 0; height: 86dvh; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<header>
+  <div class="hdr-inner">
+    <a href="/simbolos.html" class="logo">Símbo<span>los</span></a>
+    <nav class="hdr-nav" aria-label="Navegación principal">
+      <a href="/simbolos.html" class="hdr-link">Catálogo</a>
+      <a href="/tools.html" class="hdr-link">Tools</a>
+      <a href="/download.html" class="hdr-link">Descargar</a>
+      <a href="/index.html" class="hdr-link">Inicio</a>
+    </nav>
+    <button type="button" class="hdr-cta" id="ai-chat-trigger-btn">✨ Asistente IA</button>
+  </div>
+</header>
+
+<main>
+  <!-- SEARCH CONSOLE -->
+  <section class="search-panel" aria-label="Buscador de símbolos Unicode">
+    <div class="search-head">
+      <h1 class="search-title">Buscador e inspector Unicode</h1>
+      <div class="search-status" id="db-status">Cargando índice Unicode…</div>
+    </div>
+
+    <form class="search-form" id="search-form">
+      <div class="search-input-wrap">
+        <span class="search-prefix" id="search-prefix">Auto</span>
+        <input type="text" id="search-input" placeholder="Busca por nombre (ej. corazón, arrow), hex (U+2665), decimal (9829), carácter o bloque…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="search">
+        <button type="button" class="search-clear-btn" id="search-clear-btn" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">✕</button>
+      </div>
+      <button type="button" class="btn-secondary" id="random-detail-btn" title="Inspeccionar un símbolo aleatorio">🎲 Aleatorio</button>
+    </form>
+
+    <div class="search-controls-row">
+      <div class="segmented" role="tablist" aria-label="Modo de búsqueda">
+        <button type="button" class="seg-btn active" data-mode="auto">Auto</button>
+        <button type="button" class="seg-btn" data-mode="hex">Hex U+</button>
+        <button type="button" class="seg-btn" data-mode="dec">Decimal</button>
+        <button type="button" class="seg-btn" data-mode="char">Carácter</button>
+        <button type="button" class="seg-btn" data-mode="name">Nombre</button>
+        <button type="button" class="seg-btn" data-mode="block">Bloque</button>
+      </div>
+
+      <div class="quick-examples">
+        <span>Ejemplos:</span>
+        <button type="button" class="ex-btn" data-ex-q="2665" data-ex-mode="hex">U+2665</button>
+        <button type="button" class="ex-btn" data-ex-q="∞" data-ex-mode="char">∞</button>
+        <button type="button" class="ex-btn" data-ex-q="flecha" data-ex-mode="name">flecha</button>
+        <button type="button" class="ex-btn" data-ex-q="estrella" data-ex-mode="name">estrella</button>
+        <button type="button" class="ex-btn" data-ex-q="Arrows" data-ex-mode="block">Arrows</button>
+      </div>
+    </div>
+
+    <div class="seq-strip" id="seq-strip">
+      <div class="seq-label">Secuencia detectada — selecciona cualquier punto de código para inspeccionarlo:</div>
+      <div class="seq-items" id="seq-items"></div>
+    </div>
+  </section>
+
+  <!-- DETAIL INSPECTOR -->
+  <section id="detail-section" data-cols="3" aria-label="Detalle del símbolo">
+    <div class="detail-card">
+      <div class="detail-hero">
+        <div class="specimen-stage">
+          <div id="detail-glyph">✦</div>
+        </div>
+        <div class="font-select-row">
+          <label for="detail-font-select">Tipografía</label>
+          <select id="detail-font-select">
+            <option value="default">Noto Sans Symbols (por defecto)</option>
+            <option value="'Noto Sans Symbols 2', 'Noto Sans Symbols', sans-serif">Noto Sans Symbols 2</option>
+            <option value="'Noto Sans Math', 'Noto Sans Symbols', sans-serif">Noto Sans Math</option>
+            <option value="'Noto Music', 'Noto Sans Symbols', sans-serif">Noto Music</option>
+            <option value="'Noto Emoji', 'Noto Sans Symbols', sans-serif">Noto Emoji</option>
+            <option value="'STIX Two Math', serif">STIX Two Math</option>
+            <option value="'Noto Sans', 'Plus Jakarta Sans', sans-serif">Noto Sans / Plus Jakarta</option>
+          </select>
+        </div>
+        <div class="detail-meta-summary">
+          <div class="detail-name" id="detail-name">—</div>
+          <div class="detail-subline" id="detail-subline"></div>
+          <div class="detail-cldr-tts" id="detail-cldr-tts"></div>
+          <div class="detail-kw-row" id="detail-kw-row"></div>
+        </div>
+        <div class="detail-actions">
+          <button type="button" class="act-btn primary" id="act-copy-sym">Copiar símbolo</button>
+          <button type="button" class="act-btn" id="act-fav-btn">★ Favorito</button>
+          <button type="button" class="act-btn" id="act-pin-btn">+ 📌 Al bloc</button>
+          <button type="button" class="act-btn" id="act-share-btn">↗ Compartir</button>
+          <a class="act-btn" id="act-catalog-link" href="/simbolos.html">Ver en catálogo →</a>
+        </div>
+      </div>
+
+      <div class="detail-data">
+        <div class="meta-grid" id="meta-grid"></div>
+      </div>
+    </div>
+
+    <div class="section-block" id="nearby-section">
+      <div class="section-bar">
+        <h2 class="section-heading" id="nearby-heading">Símbolos en el mismo bloque</h2>
+        <span class="section-meta" id="nearby-meta"></span>
+      </div>
+      <div class="grid" id="nearby-grid"></div>
+    </div>
+  </section>
+
+  <!-- SEARCH RESULTS -->
+  <section class="section-block" id="results-section" style="display:none" aria-label="Resultados de búsqueda">
+    <div class="section-bar">
+      <h2 class="section-heading" id="results-heading">Resultados</h2>
+      <span class="section-meta" id="results-meta"></span>
+    </div>
+    <div class="grid" id="results-grid"></div>
+    <div class="empty-state" id="results-empty" style="display:none">
+      <p id="results-empty-text">No se encontraron símbolos en el índice local para esa búsqueda.</p>
+      <button type="button" class="hdr-cta" id="ask-ai-fallback-btn">✨ Buscar con Asistente IA</button>
+    </div>
+  </section>
+
+  <!-- BLOCKS DIRECTORY / RECENT ACTIVITY (shown when idle) -->
+  <section class="section-block" id="idle-section" aria-label="Explorar e historial">
+    <div class="section-block" id="fav-quick-section" style="display:none">
+      <div class="section-bar">
+        <h2 class="section-heading">Tus favoritos</h2>
+        <span class="section-meta" id="fav-quick-meta"></span>
+      </div>
+      <div class="grid" id="fav-quick-grid"></div>
+    </div>
+
+    <div class="section-block" id="hist-quick-section" style="display:none">
+      <div class="section-bar">
+        <h2 class="section-heading">Copiados recientemente</h2>
+        <span class="section-meta" id="hist-quick-meta"></span>
+      </div>
+      <div class="grid" id="hist-quick-grid"></div>
+    </div>
+
+    <div class="section-block">
+      <div class="section-bar">
+        <h2 class="section-heading">Bloques Unicode populares</h2>
+        <span class="section-meta">Pulsa cualquier bloque para listar sus caracteres</span>
+      </div>
+      <div class="blocks-grid" id="popular-blocks-grid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- AI CHAT OVERLAY -->
+<div id="ai-chat-overlay" aria-hidden="true">
+  <div id="ai-chat-card" role="dialog" aria-modal="true" aria-label="Asistente IA de Símbolos">
+    <div class="ai-chat-header">
+      <div class="ai-chat-title-wrap">
+        <div class="ai-avatar">✨</div>
+        <div>
+          <div class="ai-chat-title">Símbolos IA</div>
+          <div class="ai-chat-sub">Encuentra caracteres y cópialos al instante</div>
+        </div>
+      </div>
+      <div class="ai-chat-actions">
+        <button type="button" class="icon-btn" id="ai-chat-clear" title="Limpiar chat">🗑</button>
+        <button type="button" class="icon-btn" id="ai-chat-close" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="ai-chat-messages" id="ai-chat-messages"></div>
+    <form class="ai-chat-input-row" id="ai-chat-form">
+      <input type="text" id="ai-chat-input" placeholder="Ej. flechas minimalistas, símbolos musicales, check verde…" autocomplete="off">
+      <button type="submit" id="ai-chat-send">Buscar ✨</button>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  /* ── SYNC THEME & LIQUID GLASS FROM MAIN APP ── */
+  const savedTheme = localStorage.getItem('sym_theme');
+  if (savedTheme && savedTheme !== 'auto') {
+    document.body.setAttribute('data-theme', savedTheme);
+  }
+  try {
+    const glassCfg = JSON.parse(localStorage.getItem('sym_glass_cfg') || '{}');
+    const r = document.documentElement.style;
+    if (glassCfg.blur != null) r.setProperty('--lg-blur', glassCfg.blur + 'px');
+    if (glassCfg.alpha != null) r.setProperty('--lg-alpha', (glassCfg.alpha / 100).toFixed(2));
+    if (glassCfg.spec != null) r.setProperty('--lg-spec', (glassCfg.spec / 100).toFixed(2));
+    if (glassCfg.orbs === false) document.body.classList.add('hide-bg-orbs');
+  } catch {}
+  try {
+    const typoCfg = JSON.parse(localStorage.getItem('sym_typo_cfg') || '{}');
+    if (typoCfg.radius != null) document.documentElement.style.setProperty('--lg-radius', typoCfg.radius + 'px');
+  } catch {}
+
+  /* ── ZOOM-RESPONSIVE COLUMNS ── */
+  const detailSection = document.getElementById('detail-section');
+  function syncDetailCols() {
+    if (!detailSection) return;
+    const w = window.visualViewport ? Math.min(window.innerWidth, window.visualViewport.width) : window.innerWidth;
+    const h = window.visualViewport ? Math.min(window.innerHeight, window.visualViewport.height) : window.innerHeight;
+    let cols = '1';
+    if (w >= 1120 || (w >= 960 && h < 740)) cols = '3';
+    else if (w >= 700) cols = '2';
+    detailSection.setAttribute('data-cols', cols);
+  }
+  window.addEventListener('resize', syncDetailCols);
+  window.visualViewport?.addEventListener('resize', syncDetailCols);
+  syncDetailCols();
+
+  /* ── STORAGE HELPERS (compatible with simbolos.html) ── */
+  let favorites = JSON.parse(localStorage.getItem('sym_favorites') || '[]');
+  let historyList = JSON.parse(localStorage.getItem('sym_history') || '[]');
+
+  function isFav(sym) { return favorites.some(f => f.sym === sym); }
+  function saveFavorites() { localStorage.setItem('sym_favorites', JSON.stringify(favorites)); }
+
+  function toggleFav(sym, cp, fontClass, starBtn) {
+    if (isFav(sym)) {
+      favorites = favorites.filter(f => f.sym !== sym);
+    } else {
+      favorites.unshift({ sym, cp, fontClass: fontClass || '' });
+    }
+    saveFavorites();
+    syncAllStars(sym);
+    if (starBtn) {
+      const f = isFav(sym);
+      starBtn.className = 'fav-star-btn' + (f ? ' starred' : '');
+      starBtn.title = f ? 'Quitar de favoritos' : 'Añadir a favoritos';
+    }
+    syncDetailFavBtn();
+    renderIdleLists();
+  }
+
+  function syncAllStars(sym) {
+    const f = isFav(sym);
+    document.querySelectorAll('.fav-star-btn').forEach(b => {
+      if (b.dataset.sym === sym) {
+        b.className = 'fav-star-btn' + (f ? ' starred' : '');
+        b.title = f ? 'Quitar de favoritos' : 'Añadir a favoritos';
+      }
+    });
+  }
+
+  function addToHistory(sym, cp, fontClass) {
+    const idx = historyList.findIndex(h => h.sym === sym);
+    if (idx > -1) historyList.splice(idx, 1);
+    historyList.unshift({ sym, cp, fontClass: fontClass || '', ts: Date.now() });
+    if (historyList.length > 30) historyList.pop();
+    localStorage.setItem('sym_history', JSON.stringify(historyList));
+    const total = parseInt(localStorage.getItem('sym_total_copied') || '0', 10) + 1;
+    localStorage.setItem('sym_total_copied', String(total));
+  }
+
+  function appendToScratchpad(sym) {
+    const prev = localStorage.getItem('sym_scratchpad') || '';
+    localStorage.setItem('sym_scratchpad', prev + sym);
+    showToast('Añadido al bloc: ' + sym);
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function copyWithFeedback(text, btn, feedbackText) {
+    const prev = btn ? btn.textContent : '';
+    function done(ok) {
+      if (btn) {
+        btn.textContent = ok ? (feedbackText || '✓') : '✗';
+        if (ok) btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = prev;
+          btn.classList.remove('copied');
+        }, 1200);
+      }
+      if (ok) showToast('Copiado: ' + (text.length > 24 ? text.slice(0, 24) + '…' : text));
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;top:-999px;left:-999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb(ok);
+    } catch { cb(false); }
+  }
+
+  /* ── UNICODE DATABASES ── */
+  const UN = {};
+  const UC = {}; // General Category
+  const UN_LIST = []; // [{ cp, name, nameLower, hex }]
+  let unicodeBlocks = [];
+  const CLDR = {};
+  let dbLoaded = false;
+
+  const CAT_ES = {
+    Lu:'Letra mayúscula', Ll:'Letra minúscula', Lt:'Letra título', Lm:'Letra modificadora', Lo:'Otra letra',
+    Mn:'Marca sin espacio', Mc:'Marca combinante', Me:'Marca envolvente',
+    Nd:'Dígito decimal', Nl:'Número letra', No:'Otro número',
+    Pc:'Puntuación conectora', Pd:'Guion / raya', Ps:'Apertura', Pe:'Cierre', Pi:'Comilla inicial', Pf:'Comilla final', Po:'Otra puntuación',
+    Sm:'Símbolo matemático', Sc:'Símbolo de moneda', Sk:'Símbolo modificador', So:'Otro símbolo',
+    Zs:'Espacio separador', Zl:'Separador de línea', Zp:'Separador de párrafo',
+    Cc:'Carácter de control', Cf:'Carácter de formato', Cs:'Sustituto (Surrogate)', Co:'Uso privado', Cn:'No asignado'
+  };
+
+  function getUnicodeName(cp) {
+    if (UN[cp]) return UN[cp];
+    if (cp >= 0x4E00  && cp <= 0x9FFF)  return 'CJK UNIFIED IDEOGRAPH-' + cp.toString(16).toUpperCase();
+    if (cp >= 0x3400  && cp <= 0x4DBF)  return 'CJK EXT-A U+' + cp.toString(16).toUpperCase();
+    if (cp >= 0x20000 && cp <= 0x2A6DF) return 'CJK EXT-B U+' + cp.toString(16).toUpperCase();
+    if (cp >= 0xF900  && cp <= 0xFAFF)  return 'CJK COMPATIBILITY IDEOGRAPH-' + cp.toString(16).toUpperCase();
+    if (cp >= 0x2F00  && cp <= 0x2FDF)  return 'KANGXI RADICAL U+' + cp.toString(16).toUpperCase();
+    return 'U+' + cp.toString(16).toUpperCase().padStart(4, '0');
+  }
+
+  function findBlock(cp) {
+    return unicodeBlocks.find(b => cp >= b.start && cp <= b.end) || null;
+  }
+
+  function isDisplayableCp(cp) {
+    if (cp < 0x20) return false;
+    if (cp >= 0x7F && cp <= 0x9F) return false;
+    if (cp >= 0xD800 && cp <= 0xDFFF) return false;
+    return true;
+  }
+
+  const POPULAR_BLOCKS = [
+    { name:'Arrows', start:0x2190, end:0x21FF },
+    { name:'Mathematical Operators', start:0x2200, end:0x22FF },
+    { name:'Geometric Shapes', start:0x25A0, end:0x25FF },
+    { name:'Miscellaneous Symbols', start:0x2600, end:0x26FF },
+    { name:'Dingbats', start:0x2700, end:0x27BF },
+    { name:'Box Drawing', start:0x2500, end:0x257F },
+    { name:'Currency Symbols', start:0x20A0, end:0x20CF },
+    { name:'Emoticons', start:0x1F600, end:0x1F64F }
+  ];
+
+  function renderPopularBlocks() {
+    const grid = document.getElementById('popular-blocks-grid');
+    if (!grid) return;
+    const list = unicodeBlocks.length
+      ? POPULAR_BLOCKS.map(pb => unicodeBlocks.find(b => b.name.toLowerCase() === pb.name.toLowerCase()) || pb)
+      : POPULAR_BLOCKS;
+    grid.innerHTML = '';
+    list.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'block-btn';
+      const sHex = 'U+' + b.start.toString(16).toUpperCase().padStart(4, '0');
+      const eHex = 'U+' + b.end.toString(16).toUpperCase().padStart(4, '0');
+      btn.innerHTML = `<span class="block-btn-name">${escHtml(b.name)}</span><span class="block-btn-range">${sHex} – ${eHex}</span>`;
+      btn.addEventListener('click', () => openBlockView(b));
+      grid.appendChild(btn);
+    });
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  async function loadDatabases() {
+    const statusEl = document.getElementById('db-status');
+    const tasks = [
+      fetch('/info-resources/UnicodeData.txt').then(r => r.ok ? r.text() : '').then(text => {
+        if (!text) return;
+        for (const line of text.split('\n')) {
+          if (!line.trim()) continue;
+          const parts = line.split(';');
+          const cp = parseInt(parts[0], 16);
+          if (Number.isNaN(cp)) continue;
+          let name = parts[1] || '';
+          if (name === '<control>' || name.startsWith('<')) {
+            const alt = parts[10];
+            name = (alt && alt.trim()) ? alt.trim() : '';
+          }
+          if (parts[2]) UC[cp] = parts[2];
+          if (name && !name.startsWith('<')) {
+            UN[cp] = name;
+            UN_LIST.push({ cp, name, nameLower: name.toLowerCase(), hex: parts[0].toUpperCase() });
+          }
+        }
+      }).catch(() => {}),
+
+      fetch('/info-resources/Blocks.txt').then(r => r.ok ? r.text() : '').then(text => {
+        if (!text) return;
+        for (const line of text.split('\n')) {
+          if (!line || line.startsWith('#')) continue;
+          const m = line.match(/^([0-9A-F]+)\.\.([0-9A-F]+);\s*(.+)$/i);
+          if (m) unicodeBlocks.push({ start: parseInt(m[1], 16), end: parseInt(m[2], 16), name: m[3].trim() });
+        }
+      }).catch(() => {}),
+
+      fetch('/info-resources/es.xml').then(r => r.ok ? r.text() : '').then(text => {
+        if (!text) return;
+        const re = /<annotation\s+cp="([^"]+)"([^/]*?)>([\s\S]*?)<\/annotation>/g;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const rawCp = m[1];
+          const attrs = m[2];
+          const isTts = attrs.includes('type="tts"');
+          const content = m[3].trim();
+          if (!content) continue;
+          const cp = [...rawCp][0]?.codePointAt(0);
+          if (!cp || cp < 0x20) continue;
+          if (!CLDR[cp]) CLDR[cp] = {};
+          if (isTts) {
+            CLDR[cp].tts = content;
+            CLDR[cp].ttsLower = content.toLowerCase();
+          } else {
+            CLDR[cp].keywords = content.split(/\s*\|\s*/).map(k => k.trim()).filter(Boolean);
+            CLDR[cp].kwLower = content.toLowerCase();
+          }
+        }
+      }).catch(() => {})
+    ];
+
+    await Promise.allSettled(tasks);
+    if (!unicodeBlocks.length) unicodeBlocks = POPULAR_BLOCKS.slice();
+    dbLoaded = true;
+    if (statusEl) {
+      statusEl.textContent = `${UN_LIST.length.toLocaleString('es-ES')} caracteres · ${unicodeBlocks.length} bloques`;
+    }
+    renderPopularBlocks();
+    // Refresh any rendered labels and active detail
+    document.querySelectorAll('.sym-name[data-cp]').forEach(el => {
+      const cp = parseInt(el.dataset.cp, 10);
+      if (!Number.isNaN(cp)) el.textContent = getUnicodeName(cp);
+    });
+    if (currentDetail) showSymbolDetail(currentDetail.sym, currentDetail.cp, { skipPush: true, keepQuery: true });
+    if (pendingInitialSearch) {
+      const p = pendingInitialSearch;
+      pendingInitialSearch = null;
+      executeSearch(p.query, p.mode, { syncUrl: false });
+    }
+  }
+
+  /* ── CREATE SYMBOL CARD (exact .box parity) ── */
+  function createBox(sym, cp, fontClass = '') {
+    const box = document.createElement('div');
+    box.className = 'box';
+
+    const symDiv = document.createElement('div');
+    symDiv.className = 'symbol ' + fontClass;
+    symDiv.textContent = sym;
+
+    const nameDiv = document.createElement('div');
+    nameDiv.className = 'sym-name';
+    nameDiv.dataset.cp = cp;
+    nameDiv.textContent = getUnicodeName(cp);
+
+    const actions = document.createElement('div');
+    actions.className = 'box-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-btn';
+    copyBtn.textContent = 'Copiar';
+    copyBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      addToHistory(sym, cp, fontClass);
+      copyWithFeedback(sym, copyBtn);
+      renderIdleLists();
+    });
+
+    const infoBtn = document.createElement('button');
+    infoBtn.type = 'button';
+    infoBtn.className = 'info-btn';
+    infoBtn.textContent = 'Info';
+    infoBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      showSymbolDetail(sym, cp, { scrollToDetail: true });
+    });
+
+    box.addEventListener('click', () => {
+      showSymbolDetail(sym, cp, { scrollToDetail: true });
+    });
+
+    const starBtn = document.createElement('button');
+    starBtn.type = 'button';
+    starBtn.dataset.sym = sym;
+    starBtn.className = 'fav-star-btn' + (isFav(sym) ? ' starred' : '');
+    starBtn.title = isFav(sym) ? 'Quitar de favoritos' : 'Añadir a favoritos';
+    starBtn.textContent = '★';
+    starBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleFav(sym, cp, fontClass, starBtn);
+    });
+
+    actions.append(copyBtn, infoBtn);
+    box.append(symDiv, nameDiv, actions, starBtn);
+    return box;
+  }
+
+  /* ── DETAIL INSPECTOR ── */
+  let currentDetail = null;
+
+  function syncDetailFavBtn() {
+    const btn = document.getElementById('act-fav-btn');
+    if (!btn || !currentDetail) return;
+    const f = isFav(currentDetail.sym);
+    btn.textContent = f ? '★ En favoritos' : '★ Favorito';
+    btn.classList.toggle('fav-on', f);
+  }
+
+  function showSymbolDetail(sym, cp, opts = {}) {
+    if (!sym && cp >= 0) {
+      try { sym = String.fromCodePoint(cp); } catch { sym = '?'; }
+    }
+    if (cp == null || Number.isNaN(cp)) {
+      cp = [...sym][0]?.codePointAt(0) ?? 0;
+    }
+    currentDetail = { sym, cp };
+
+    const hex = cp.toString(16).toUpperCase().padStart(4, '0');
+    const name = opts.fallbackName && !UN[cp] ? opts.fallbackName : getUnicodeName(cp);
+    const blk = findBlock(cp);
+    const catCode = UC[cp] || '';
+    const catLabel = catCode ? `${catCode} · ${CAT_ES[catCode] || catCode}` : '—';
+
+    document.getElementById('detail-glyph').textContent = sym;
+    document.getElementById('detail-name').textContent = name;
+    document.title = `${sym} U+${hex} — ${name} · Símbolos`;
+
+    const subEl = document.getElementById('detail-subline');
+    subEl.innerHTML = '';
+    const bits = [`U+${hex}`, `Dec ${cp}`];
+    if (catCode) bits.push(catLabel);
+    if (blk) bits.push(blk.name);
+    else if (opts.fallbackBlock) bits.push(opts.fallbackBlock);
+    bits.forEach((b, i) => {
+      if (i > 0) {
+        const sep = document.createElement('span');
+        sep.textContent = '·';
+        sep.setAttribute('aria-hidden', 'true');
+        subEl.appendChild(sep);
+      }
+      const sp = document.createElement('span');
+      sp.textContent = b;
+      subEl.appendChild(sp);
+    });
+
+    const cldr = CLDR[cp];
+    const ttsEl = document.getElementById('detail-cldr-tts');
+    const kwRow = document.getElementById('detail-kw-row');
+    ttsEl.textContent = cldr?.tts ? `Descripción CLDR (es): ${cldr.tts}` : '';
+    kwRow.innerHTML = '';
+    if (cldr?.keywords?.length) {
+      cldr.keywords.slice(0, 14).forEach(kw => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'kw-btn';
+        b.textContent = kw;
+        b.title = 'Buscar por palabra clave "' + kw + '"';
+        b.addEventListener('click', () => {
+          setSearchMode('name');
+          searchInput.value = kw;
+          executeSearch(kw, 'name');
+        });
+        kwRow.appendChild(b);
+      });
+    }
+
+    syncDetailFavBtn();
+
+    const catLink = document.getElementById('act-catalog-link');
+    if (catLink) {
+      const p = new URLSearchParams();
+      p.set('search-content', hex);
+      p.set('unicode', 'U+' + hex);
+      p.set('decimal', String(cp));
+      p.set('caracter', sym);
+      catLink.href = '/simbolos.html?' + p.toString();
+    }
+
+    // Build technical metadata grid
+    const utf8Bytes = [...new TextEncoder().encode(sym)].map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+    const utf16Units = [];
+    const jsonEscapes = [];
+    for (let i = 0; i < sym.length; i++) {
+      const cu = sym.charCodeAt(i).toString(16).toUpperCase().padStart(4, '0');
+      utf16Units.push('0x' + cu);
+      jsonEscapes.push('\\u' + cu);
+    }
+    const pyCode = UN[cp] ? `\\N{${UN[cp]}}` : (cp > 0xFFFF ? `\\U${hex.padStart(8,'0')}` : `\\u${hex}`);
+    const nfc = sym.normalize('NFC');
+    const nfd = sym.normalize('NFD');
+    const nfkc = sym.normalize('NFKC');
+    const normVal = (nfc === nfd && nfc === nfkc) ? 'Sin descomposición' : `NFC: ${nfc} · NFD: ${[...nfd].length} cps · NFKC: ${nfkc}`;
+
+    const rows = [
+      { label: 'Carácter', value: sym, copy: sym },
+      { label: 'Unicode', value: 'U+' + hex, copy: 'U+' + hex },
+      { label: 'Decimal', value: String(cp), copy: String(cp) },
+      { label: 'HTML Hex', value: `&#x${hex};`, copy: `&#x${hex};` },
+      { label: 'HTML Dec', value: `&#${cp};`, copy: `&#${cp};` },
+      { label: 'CSS', value: `\\${hex}`, copy: `\\${hex}` },
+      { label: 'JS / TS', value: `\\u{${hex}}`, copy: `\\u{${hex}}` },
+      { label: 'JSON / UTF-16', value: jsonEscapes.join(''), copy: jsonEscapes.join('') },
+      { label: 'Python', value: pyCode, copy: pyCode },
+      { label: 'UTF-8', value: utf8Bytes, copy: utf8Bytes },
+      { label: 'UTF-16', value: utf16Units.join(' '), copy: utf16Units.join(' ') },
+      { label: 'URL Encode', value: encodeURIComponent(sym), copy: encodeURIComponent(sym) },
+      { label: 'Binario', value: cp.toString(2), copy: cp.toString(2) },
+      { label: 'Categoría', value: catLabel },
+      { label: 'Normalización', value: normVal },
+      {
+        label: 'Bloque Unicode',
+        value: blk ? `${blk.name} (U+${blk.start.toString(16).toUpperCase().padStart(4,'0')}–U+${blk.end.toString(16).toUpperCase().padStart(4,'0')})` : (opts.fallbackBlock || '—'),
+        blockObj: blk,
+        wide: true
+      }
+    ];
+
+    const metaGrid = document.getElementById('meta-grid');
+    metaGrid.innerHTML = '';
+    rows.forEach(r => {
+      const cell = document.createElement('div');
+      cell.className = 'meta-cell' + (r.wide ? ' wide' : '');
+      const top = document.createElement('div');
+      top.className = 'meta-cell-top';
+      const lbl = document.createElement('span');
+      lbl.className = 'meta-lbl';
+      lbl.textContent = r.label;
+      top.appendChild(lbl);
+      if (r.copy) {
+        const cbtn = document.createElement('button');
+        cbtn.type = 'button';
+        cbtn.className = 'meta-copy-mini';
+        cbtn.textContent = 'Copiar';
+        cbtn.addEventListener('click', () => copyWithFeedback(r.copy, cbtn, '✓'));
+        top.appendChild(cbtn);
+      }
+      cell.appendChild(top);
+      if (r.blockObj) {
+        const bBtn = document.createElement('button');
+        bBtn.type = 'button';
+        bBtn.className = 'meta-val meta-val-btn';
+        bBtn.textContent = r.value;
+        bBtn.title = 'Explorar todo el bloque ' + r.blockObj.name;
+        bBtn.addEventListener('click', () => openBlockView(r.blockObj));
+        cell.appendChild(bBtn);
+      } else {
+        const val = document.createElement('div');
+        val.className = 'meta-val';
+        val.textContent = r.value;
+        cell.appendChild(val);
+      }
+      metaGrid.appendChild(cell);
+    });
+
+    // Render nearby symbols in block
+    const nearbyGrid = document.getElementById('nearby-grid');
+    const nearbyHeading = document.getElementById('nearby-heading');
+    const nearbyMeta = document.getElementById('nearby-meta');
+    nearbyGrid.innerHTML = '';
+    const bStart = blk ? blk.start : Math.max(0x20, cp - 12);
+    const bEnd = blk ? blk.end : Math.min(0x10FFFF, cp + 12);
+    const winStart = Math.max(bStart, cp - 11);
+    const winEnd = Math.min(bEnd, winStart + 23);
+    nearbyHeading.textContent = blk ? `Cercanos en ${blk.name}` : 'Símbolos cercanos';
+    nearbyMeta.textContent = `U+${winStart.toString(16).toUpperCase().padStart(4,'0')} – U+${winEnd.toString(16).toUpperCase().padStart(4,'0')}`;
+    for (let c = winStart; c <= winEnd; c++) {
+      if (!isDisplayableCp(c)) continue;
+      if (UN_LIST.length > 0 && !UN[c] && !(c >= 0x4E00 && c <= 0x9FFF)) continue;
+      const ch = String.fromCodePoint(c);
+      const bx = createBox(ch, c);
+      if (c === cp) bx.style.borderColor = 'var(--accent)';
+      nearbyGrid.appendChild(bx);
+    }
+    if (!nearbyGrid.children.length) {
+      for (let c = winStart; c <= winEnd; c++) {
+        if (isDisplayableCp(c)) nearbyGrid.appendChild(createBox(String.fromCodePoint(c), c));
+      }
+    }
+
+    detailSection.classList.add('show');
+    document.getElementById('idle-section').style.display = 'none';
+
+    if (!opts.skipPush) {
+      const u = new URLSearchParams();
+      u.set('search-content', hex);
+      u.set('unicode', 'U+' + hex);
+      u.set('decimal', String(cp));
+      u.set('caracter', sym);
+      if (name && !name.startsWith('U+')) u.set('nombre', name);
+      if (opts.keepQuery && searchInput.value.trim()) u.set('q', searchInput.value.trim());
+      history.replaceState(null, '', '/search.html?' + u.toString());
+    }
+
+    if (opts.scrollToDetail) {
+      detailSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  /* ── DETAIL BUTTON HANDLERS ── */
+  document.getElementById('detail-font-select')?.addEventListener('change', e => {
+    const g = document.getElementById('detail-glyph');
+    if (!g) return;
+    g.style.fontFamily = e.target.value === 'default' ? '' : e.target.value;
+  });
+  document.getElementById('act-copy-sym')?.addEventListener('click', e => {
+    if (!currentDetail) return;
+    addToHistory(currentDetail.sym, currentDetail.cp, '');
+    copyWithFeedback(currentDetail.sym, e.currentTarget, '✓ Copiado');
+  });
+  document.getElementById('act-fav-btn')?.addEventListener('click', () => {
+    if (!currentDetail) return;
+    toggleFav(currentDetail.sym, currentDetail.cp, '');
+  });
+  document.getElementById('act-pin-btn')?.addEventListener('click', e => {
+    if (!currentDetail) return;
+    appendToScratchpad(currentDetail.sym);
+    const b = e.currentTarget;
+    b.textContent = '✓ En el bloc';
+    setTimeout(() => { b.textContent = '+ 📌 Al bloc'; }, 1200);
+  });
+  document.getElementById('act-share-btn')?.addEventListener('click', async () => {
+    if (!currentDetail) return;
+    const { sym, cp } = currentDetail;
+    const hex = cp.toString(16).toUpperCase().padStart(4, '0');
+    const nm = getUnicodeName(cp);
+    const p = new URLSearchParams();
+    p.set('search-content', hex);
+    p.set('unicode', 'U+' + hex);
+    p.set('decimal', String(cp));
+    p.set('caracter', sym);
+    if (nm && !nm.startsWith('U+')) p.set('nombre', nm);
+    const shareUrl = window.location.origin + '/search.html?' + p.toString();
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${sym} — ${nm}`, text: `${sym}  U+${hex}  ${nm}`, url: shareUrl });
+        return;
+      } catch {}
+    }
+    copyWithFeedback(shareUrl, null);
+  });
+
+  /* ── SEARCH ENGINE ── */
+  const searchInput = document.getElementById('search-input');
+  const clearBtn = document.getElementById('search-clear-btn');
+  const prefixEl = document.getElementById('search-prefix');
+  const resultsSection = document.getElementById('results-section');
+  const resultsGrid = document.getElementById('results-grid');
+  const resultsHeading = document.getElementById('results-heading');
+  const resultsMeta = document.getElementById('results-meta');
+  const resultsEmpty = document.getElementById('results-empty');
+  const idleSection = document.getElementById('idle-section');
+  const seqStrip = document.getElementById('seq-strip');
+  const seqItems = document.getElementById('seq-items');
+
+  let currentMode = 'auto';
+  const MODE_PREFIX = { auto:'Auto', hex:'U+', dec:'Dec', char:'Car', name:'Nom', block:'Bloque' };
+
+  function setSearchMode(mode) {
+    currentMode = mode;
+    if (prefixEl) prefixEl.textContent = MODE_PREFIX[mode] || 'Auto';
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  }
+
+  document.querySelectorAll('.seg-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      setSearchMode(b.dataset.mode);
+      if (searchInput.value.trim()) executeSearch(searchInput.value, currentMode);
+      searchInput.focus();
+    });
+  });
+
+  document.querySelectorAll('.ex-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = b.dataset.exMode || 'auto';
+      const q = b.dataset.exQ || '';
+      setSearchMode(m);
+      searchInput.value = q;
+      executeSearch(q, m);
+    });
+  });
+
+  function renderSequenceInspector(str) {
+    const cps = [...str];
+    if (cps.length <= 1) {
+      seqStrip.classList.remove('show');
+      seqItems.innerHTML = '';
+      return;
+    }
+    seqStrip.classList.add('show');
+    seqItems.innerHTML = '';
+    cps.slice(0, 24).forEach((ch, idx) => {
+      const cp = ch.codePointAt(0);
+      const hex = cp.toString(16).toUpperCase().padStart(4, '0');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'seq-char-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<span class="sc-glyph">${escHtml(ch)}</span><span>U+${hex}</span>`;
+      btn.addEventListener('click', () => {
+        seqItems.querySelectorAll('.seq-char-btn').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        showSymbolDetail(ch, cp, { keepQuery: true });
+      });
+      seqItems.appendChild(btn);
+    });
+  }
+
+  function openBlockView(blk) {
+    if (!blk) return;
+    setSearchMode('block');
+    searchInput.value = blk.name;
+    clearBtn.classList.add('show');
+    resultsGrid.innerHTML = '';
+    resultsEmpty.style.display = 'none';
+    resultsSection.style.display = 'flex';
+    idleSection.style.display = 'none';
+    resultsHeading.textContent = `Bloque: ${blk.name}`;
+
+    const items = [];
+    const maxItems = 240;
+    for (let cp = blk.start; cp <= blk.end && items.length < maxItems; cp++) {
+      if (!isDisplayableCp(cp)) continue;
+      if (UN_LIST.length > 0 && !UN[cp] && !(cp >= 0x4E00 && cp <= 0x9FFF)) continue;
+      items.push({ cp, sym: String.fromCodePoint(cp) });
+    }
+    if (!items.length) {
+      for (let cp = blk.start; cp <= blk.end && items.length < maxItems; cp++) {
+        if (isDisplayableCp(cp)) items.push({ cp, sym: String.fromCodePoint(cp) });
+      }
+    }
+    resultsMeta.textContent = `${items.length}${blk.end - blk.start >= maxItems ? '+' : ''} caracteres · U+${blk.start.toString(16).toUpperCase().padStart(4,'0')}–U+${blk.end.toString(16).toUpperCase().padStart(4,'0')}`;
+    items.forEach(it => resultsGrid.appendChild(createBox(it.sym, it.cp)));
+    if (items[0]) showSymbolDetail(items[0].sym, items[0].cp, { skipPush: true });
+    resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  let pendingInitialSearch = null;
+
+  function executeSearch(rawQuery, mode = currentMode, opts = {}) {
+    const q = (rawQuery || '').trim();
+    clearBtn.classList.toggle('show', q.length > 0);
+    if (!q) {
+      seqStrip.classList.remove('show');
+      resultsSection.style.display = 'none';
+      if (!currentDetail) idleSection.style.display = 'flex';
+      return;
+    }
+
+    if (!dbLoaded && (mode === 'name' || mode === 'block' || mode === 'auto')) {
+      pendingInitialSearch = { query: q, mode };
+    }
+
+    const effectiveMode = detectMode(q, mode);
+    resultsGrid.innerHTML = '';
+    resultsEmpty.style.display = 'none';
+    resultsSection.style.display = 'flex';
+    idleSection.style.display = 'none';
+
+    const matches = [];
+    const seen = new Set();
+    function pushMatch(cp, symOverride) {
+      if (cp < 0 || cp > 0x10FFFF || !isDisplayableCp(cp) || seen.has(cp)) return;
+      seen.add(cp);
+      try {
+        matches.push({ cp, sym: symOverride || String.fromCodePoint(cp) });
+      } catch {}
+    }
+
+    if (effectiveMode === 'hex') {
+      seqStrip.classList.remove('show');
+      const clean = q.replace(/^(U\+|0x)/i, '');
+      const exactCp = parseInt(clean, 16);
+      if (!Number.isNaN(exactCp) && exactCp >= 0 && exactCp <= 0x10FFFF) {
+        pushMatch(exactCp);
+        for (let d = 1; d <= 15 && matches.length < 48; d++) {
+          if (exactCp + d <= 0x10FFFF) pushMatch(exactCp + d);
+        }
+      }
+      const hexLower = clean.toUpperCase();
+      for (let i = 0; i < UN_LIST.length && matches.length < 80; i++) {
+        if (UN_LIST[i].hex.startsWith(hexLower)) pushMatch(UN_LIST[i].cp);
+      }
+      if (matches[0]) showSymbolDetail(matches[0].sym, matches[0].cp, { keepQuery: true, skipPush: opts.syncUrl === false });
+    } else if (effectiveMode === 'dec') {
+      seqStrip.classList.remove('show');
+      const cp = parseInt(q, 10);
+      if (!Number.isNaN(cp) && cp >= 0 && cp <= 0x10FFFF) {
+        pushMatch(cp);
+        for (let d = 1; d <= 15 && matches.length < 32; d++) pushMatch(cp + d);
+        if (matches[0]) showSymbolDetail(matches[0].sym, matches[0].cp, { keepQuery: true, skipPush: opts.syncUrl === false });
+      }
+    } else if (effectiveMode === 'char') {
+      renderSequenceInspector(q);
+      const cps = [...q];
+      cps.forEach(ch => pushMatch(ch.codePointAt(0), ch));
+      const firstCp = cps[0]?.codePointAt(0);
+      if (firstCp != null) {
+        showSymbolDetail(cps[0], firstCp, { keepQuery: true, skipPush: opts.syncUrl === false });
+      }
+    } else if (effectiveMode === 'block') {
+      seqStrip.classList.remove('show');
+      const ql = q.toLowerCase();
+      const blk = unicodeBlocks.find(b => b.name.toLowerCase() === ql) || unicodeBlocks.find(b => b.name.toLowerCase().includes(ql));
+      if (blk) {
+        openBlockView(blk);
+        return;
+      }
+    } else {
+      // Name + CLDR Spanish keywords search
+      seqStrip.classList.remove('show');
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      // 1. Search CLDR Spanish descriptions & keywords
+      for (const key of Object.keys(CLDR)) {
+        if (matches.length >= 120) break;
+        const entry = CLDR[key];
+        const hay = (entry.ttsLower || '') + ' ' + (entry.kwLower || '');
+        if (terms.every(t => hay.includes(t))) {
+          pushMatch(parseInt(key, 10));
+        }
+      }
+      // 2. Search official English Unicode names
+      for (let i = 0; i < UN_LIST.length && matches.length < 160; i++) {
+        const item = UN_LIST[i];
+        if (terms.every(t => item.nameLower.includes(t))) {
+          pushMatch(item.cp);
+        }
+      }
+      // 3. Also check matching block names if few results
+      if (matches.length < 24) {
+        const ql = q.toLowerCase();
+        unicodeBlocks.filter(b => b.name.toLowerCase().includes(ql)).slice(0, 2).forEach(b => {
+          for (let cp = b.start; cp <= b.end && matches.length < 120; cp++) {
+            if (UN[cp]) pushMatch(cp);
+          }
+        });
+      }
+      if (matches[0] && !currentDetail) {
+        showSymbolDetail(matches[0].sym, matches[0].cp, { skipPush: true });
+      }
+    }
+
+    resultsHeading.textContent = `Resultados para "${q}"`;
+    resultsMeta.textContent = `${matches.length} ${matches.length === 1 ? 'resultado' : 'resultados'}`;
+
+    if (matches.length === 0) {
+      resultsEmpty.style.display = 'flex';
+    } else {
+      matches.forEach(m => resultsGrid.appendChild(createBox(m.sym, m.cp)));
+    }
+  }
+
+  function detectMode(q, selectedMode) {
+    if (selectedMode !== 'auto') return selectedMode;
+    if (/^(U\+|0x)[0-9a-fA-F]{1,6}$/i.test(q)) return 'hex';
+    const cps = [...q];
+    // Single non-ASCII character or short symbol sequence without ASCII letters/digits
+    if (cps.length >= 1 && cps.length <= 8 && cps.some(c => c.codePointAt(0) > 127) && !/[a-zA-Z0-9]/.test(q)) {
+      return 'char';
+    }
+    if (/^[0-9]{1,7}$/.test(q)) {
+      const dec = parseInt(q, 10);
+      if (dec <= 0x10FFFF && !/[a-fA-F]/.test(q)) return 'dec';
+    }
+    if (/^[0-9a-fA-F]{4,6}$/.test(q)) return 'hex';
+    if (unicodeBlocks.some(b => b.name.toLowerCase() === q.toLowerCase())) return 'block';
+    return 'name';
+  }
+
+  let debounceTimer;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => executeSearch(searchInput.value, currentMode), 160);
+  });
+  document.getElementById('search-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    executeSearch(searchInput.value, currentMode);
+  });
+  clearBtn?.addEventListener('click', () => {
+    searchInput.value = '';
+    clearBtn.classList.remove('show');
+    seqStrip.classList.remove('show');
+    resultsSection.style.display = 'none';
+    if (!currentDetail) idleSection.style.display = 'flex';
+    searchInput.focus();
+  });
+
+  document.getElementById('random-detail-btn')?.addEventListener('click', () => {
+    if (UN_LIST.length > 0) {
+      const pool = UN_LIST.filter(x => x.cp >= 0x2000 && x.cp <= 0x1FAFF);
+      const pick = (pool.length ? pool : UN_LIST)[Math.floor(Math.random() * (pool.length || UN_LIST.length))];
+      showSymbolDetail(String.fromCodePoint(pick.cp), pick.cp, { scrollToDetail: true });
+    } else {
+      const fallbackPool = [0x2665, 0x2728, 0x221E, 0x26A1, 0x2794, 0x2605, 0x266B, 0x2318];
+      const cp = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+      showSymbolDetail(String.fromCodePoint(cp), cp, { scrollToDetail: true });
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement !== searchInput && document.activeElement?.tagName !== 'INPUT') {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+  });
+
+  /* ── IDLE LISTS (FAVS + HISTORY) ── */
+  function renderIdleLists() {
+    const favSec = document.getElementById('fav-quick-section');
+    const favGrid = document.getElementById('fav-quick-grid');
+    const favMeta = document.getElementById('fav-quick-meta');
+    if (favSec && favGrid) {
+      favGrid.innerHTML = '';
+      if (favorites.length) {
+        favSec.style.display = 'flex';
+        favMeta.textContent = `${favorites.length} guardados`;
+        favorites.slice(0, 12).forEach(f => favGrid.appendChild(createBox(f.sym, f.cp, f.fontClass || '')));
+      } else {
+        favSec.style.display = 'none';
+      }
+    }
+
+    const histSec = document.getElementById('hist-quick-section');
+    const histGrid = document.getElementById('hist-quick-grid');
+    const histMeta = document.getElementById('hist-quick-meta');
+    if (histSec && histGrid) {
+      histGrid.innerHTML = '';
+      if (historyList.length) {
+        histSec.style.display = 'flex';
+        histMeta.textContent = `${historyList.length} recientes`;
+        historyList.slice(0, 12).forEach(h => histGrid.appendChild(createBox(h.sym, h.cp, h.fontClass || '')));
+      } else {
+        histSec.style.display = 'none';
+      }
+    }
+  }
+
+  /* ── AI ASSISTANT MODAL ── */
+  const aiOverlay = document.getElementById('ai-chat-overlay');
+  const aiMsgsEl  = document.getElementById('ai-chat-messages');
+  const aiForm    = document.getElementById('ai-chat-form');
+  const aiInput   = document.getElementById('ai-chat-input');
+  const aiSendBtn = document.getElementById('ai-chat-send');
+  const aiHistory = [];
+
+  function appendBotMessage(text, items, isError) {
+    const wrap = document.createElement('div');
+    wrap.className = 'ai-msg bot';
+    const bubble = document.createElement('div');
+    bubble.className = 'ai-bubble';
+    if (isError) bubble.style.borderColor = '#ef4444';
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+
+    if (Array.isArray(items) && items.length > 0) {
+      const grid = document.createElement('div');
+      grid.className = 'grid ai-box-grid';
+      items.forEach(it => {
+        const val = String(it.value || '');
+        if (!val) return;
+        const cps = [...val];
+        const cp = cps[0]?.codePointAt(0) || 0;
+        const box = createBox(val, cp, '');
+        const symEl = box.querySelector('.symbol');
+        const nameEl = box.querySelector('.sym-name');
+        if (symEl && cps.length > 3) symEl.classList.add('ai-sym-snippet');
+        if (nameEl && it.title && (cps.length > 1 || nameEl.textContent.startsWith('U+'))) {
+          nameEl.textContent = it.title;
+        }
+        grid.appendChild(box);
+      });
+      wrap.appendChild(grid);
+    }
+    aiMsgsEl.appendChild(wrap);
+    aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
+  }
+
+  function appendBotWelcome() {
+    if (!aiMsgsEl || aiMsgsEl.children.length > 0) return;
+    appendBotMessage('Dime qué símbolo necesitas y te devuelvo tarjetas listas para copiar o inspeccionar.', [
+      { value: '➔', title: 'Flecha derecha' },
+      { value: '✓', title: 'Check' },
+      { value: '✦', title: 'Destello' },
+      { value: '∞', title: 'Infinito' }
+    ]);
+  }
+
+  async function sendAIMessage(promptText) {
+    const msg = (promptText || '').trim();
+    if (!msg) return;
+    const uWrap = document.createElement('div');
+    uWrap.className = 'ai-msg user';
+    uWrap.innerHTML = `<div class="ai-bubble">${escHtml(msg)}</div>`;
+    aiMsgsEl.appendChild(uWrap);
+    aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
+    aiHistory.push({ role: 'user', text: msg });
+    if (aiInput) aiInput.value = '';
+    if (aiSendBtn) { aiSendBtn.disabled = true; aiSendBtn.textContent = '…'; }
+
+    const loading = document.createElement('div');
+    loading.className = 'ai-msg bot';
+    loading.innerHTML = '<div class="ai-bubble" style="opacity:.7">Buscando símbolos… ✨</div>';
+    aiMsgsEl.appendChild(loading);
+    aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
+
+    try {
+      const qLower = msg.toLowerCase();
+      const localMatches = UN_LIST.filter(x => x.nameLower.includes(qLower)).slice(0, 14).map(x => ({
+        sym: String.fromCodePoint(x.cp),
+        code: 'U+' + x.hex,
+        name: x.name,
+        es: CLDR[x.cp]?.tts || ''
+      }));
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg, history: aiHistory.slice(-6), localMatches })
+      });
+      const data = await res.json();
+      loading.remove();
+      if (!res.ok) {
+        appendBotMessage('No se pudo consultar IA: ' + (data.error || res.status), [], true);
+        return;
+      }
+      aiHistory.push({ role: 'model', text: data.reply || '' });
+      appendBotMessage(data.reply || 'Aquí tienes resultados:', data.items || []);
+    } catch (err) {
+      loading.remove();
+      appendBotMessage('Error de conexión con /api/ai (' + err.message + ').', [], true);
+    } finally {
+      if (aiSendBtn) { aiSendBtn.disabled = false; aiSendBtn.textContent = 'Buscar ✨'; }
+      aiInput?.focus();
+    }
+  }
+
+  function openAIChat(prefillQuery) {
+    aiOverlay?.classList.add('open');
+    aiOverlay?.setAttribute('aria-hidden', 'false');
+    appendBotWelcome();
+    if (prefillQuery) {
+      sendAIMessage(`Busca símbolos Unicode y emojis relacionados con "${prefillQuery}" listos para copiar`);
+    } else {
+      setTimeout(() => aiInput?.focus(), 60);
+    }
+  }
+  document.getElementById('ai-chat-trigger-btn')?.addEventListener('click', () => openAIChat(''));
+  document.getElementById('ask-ai-fallback-btn')?.addEventListener('click', () => openAIChat(searchInput.value.trim()));
+  document.getElementById('ai-chat-close')?.addEventListener('click', () => {
+    aiOverlay?.classList.remove('open');
+    aiOverlay?.setAttribute('aria-hidden', 'true');
+  });
+  aiOverlay?.addEventListener('click', e => {
+    if (e.target === aiOverlay) {
+      aiOverlay.classList.remove('open');
+      aiOverlay.setAttribute('aria-hidden', 'true');
+    }
+  });
+  document.getElementById('ai-chat-clear')?.addEventListener('click', () => {
+    aiHistory.length = 0;
+    aiMsgsEl.innerHTML = '';
+    appendBotWelcome();
+  });
+  aiForm?.addEventListener('submit', e => {
+    e.preventDefault();
+    sendAIMessage(aiInput?.value);
+  });
+
+  /* ── INIT FROM URL PARAMS ── */
+  function initFromParams() {
+    const p = new URLSearchParams(window.location.search);
+    const sc = p.get('search-content') || p.get('unicode') || '';
+    const dec = p.get('decimal');
+    const ch = p.get('caracter');
+    const nm = p.get('nombre') || '';
+    const blk = p.get('bloque') || p.get('block') || '';
+    const q = p.get('q') || p.get('search') || '';
+    const mode = p.get('mode') || 'auto';
+
+    renderPopularBlocks();
+    renderIdleLists();
+
+    let resolvedCp = null;
+    let resolvedSym = ch || '';
+    if (sc) {
+      const cleanHex = sc.replace(/^(U\+|0x|web\+simbolos:|web\+unicode:)/i, '').trim();
+      const parsedHex = parseInt(cleanHex, 16);
+      if (!Number.isNaN(parsedHex) && /^[0-9a-fA-F]{1,6}$/.test(cleanHex) && parsedHex <= 0x10FFFF) {
+        resolvedCp = parsedHex;
+      }
+    }
+    if (resolvedCp == null && dec && /^\d+$/.test(dec.trim())) {
+      const parsedDec = parseInt(dec.trim(), 10);
+      if (parsedDec >= 0 && parsedDec <= 0x10FFFF) resolvedCp = parsedDec;
+    }
+    if (resolvedCp == null && ch) {
+      const cps = [...ch];
+      if (cps.length > 0) resolvedCp = cps[0].codePointAt(0);
+    }
+
+    if (resolvedCp != null) {
+      if (!resolvedSym) {
+        try { resolvedSym = String.fromCodePoint(resolvedCp); } catch {}
+      }
+      if (ch && [...ch].length > 1) renderSequenceInspector(ch);
+      showSymbolDetail(resolvedSym, resolvedCp, {
+        skipPush: true,
+        fallbackName: nm,
+        fallbackBlock: blk
+      });
+    }
+
+    if (q && q !== '1') {
+      setSearchMode(mode);
+      searchInput.value = q;
+      executeSearch(q, mode, { syncUrl: false });
+    } else if (blk && resolvedCp == null) {
+      setSearchMode('block');
+      searchInput.value = blk;
+      executeSearch(blk, 'block', { syncUrl: false });
+    } else if (sc && resolvedCp == null) {
+      searchInput.value = sc;
+      executeSearch(sc, 'auto', { syncUrl: false });
+    }
+  }
+
+  initFromParams();
+  loadDatabases();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>

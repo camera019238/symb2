@@ -20,6 +20,12 @@
           "pathname": "/simbolos.html*"
         },
         {
+          "pathname": "/search.html*"
+        },
+        {
+          "pathname": "/search*"
+        },
+        {
           "pathname": "/tools.html*"
         },
         {
@@ -118,11 +124,11 @@
   "protocol_handlers": [
     {
       "protocol": "web+simbolos",
-      "url": "/simbolos.html?search-content=%s"
+      "url": "/search.html?search-content=%s"
     },
     {
       "protocol": "web+unicode",
-      "url": "/simbolos.html?search-content=%s"
+      "url": "/search.html?search-content=%s"
     }
   ],
   "edge_side_panel": {
@@ -176,7 +182,7 @@
       "name": "Buscar símbolo",
       "short_name": "Buscar",
       "description": "Buscar por nombre o código Unicode",
-      "url": "/simbolos.html?search=1",
+      "url": "/search.html",
       "icons": [
         {
           "src": "/icon_search.svg",

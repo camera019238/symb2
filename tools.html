@@ -674,6 +674,7 @@ main {
 .box:active { transform: scale(0.97); transition: transform 0.08s; }
 
 .symbol {
+  font-family: 'Noto Sans Symbols', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Music', 'Noto Emoji', 'Noto Sans', 'Plus Jakarta Sans', sans-serif;
   font-size: 42px;
   line-height: 1;
   min-height: 52px;
@@ -741,7 +742,7 @@ main {
   display: none;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: 80000;
   backdrop-filter: blur(4px);
   padding: 20px;
 }
@@ -2299,21 +2300,21 @@ main {
   .ai-bubble { padding: 10px 14px; border-radius: 15px; font-size: 13.5px; line-height: 1.5; font-family: 'Syne', sans-serif; }
   .ai-msg.user .ai-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
   .ai-msg.bot .ai-bubble { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
-  .ai-copy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; width: 100%; }
-  .ai-copy-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
-    padding: 10px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: all .15s;
+  .ai-box-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    width: 100%;
   }
-  .ai-copy-card:hover { border-color: var(--accent); background: var(--accent-lo); transform: translateY(-2px); }
-  .ai-copy-card.copied { border-color: #10b981; background: rgba(16,185,129,0.14); }
-  .ai-card-val { font-size: 26px; line-height: 1.25; min-height: 34px; display: flex; align-items: center; justify-content: center; text-align: center; word-break: break-word; color: var(--text); }
-  .ai-card-val.is-snippet { font-size: 13px; font-family: 'DM Mono', monospace; }
-  .ai-card-title { font-size: 11.5px; font-weight: 700; color: var(--text); text-align: center; }
-  .ai-card-code { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); text-align: center; }
-  .ai-card-desc { font-size: 10.5px; color: var(--text2); text-align: center; line-height: 1.3; }
-  .ai-card-btn {
-    padding: 4px 6px; border-radius: 7px; border: 1px solid var(--border);
-    background: var(--surface2); color: var(--text); font-family: 'DM Mono', monospace; font-size: 10px; cursor: pointer;
+  .ai-box-grid .symbol.ai-sym-snippet {
+    font-size: 15px !important;
+    font-family: 'DM Mono', monospace !important;
+    line-height: 1.3;
+    word-break: break-word;
+    padding: 0 4px;
+  }
+  @media (max-width: 600px) {
+    .ai-box-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
   }
   .ai-prompts { display: flex; gap: 6px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
   .ai-prompts::-webkit-scrollbar { display: none; }
@@ -2468,6 +2469,7 @@ main {
       <div class="lg-menu-pop right">
         <div class="lg-menu-lbl">Navegación</div>
         <a href="simbolos.html" class="lg-menu-item"><span>◈ Catálogo Símbolos</span><small>Unicode</small></a>
+        <a href="search.html" class="lg-menu-item"><span>🔎 Buscador e Inspector</span><small>Detalle</small></a>
         <a href="index.html" class="lg-menu-item"><span>🏠 Inicio</span><small>Portada</small></a>
         <div class="lg-menu-sep"></div>
         <div class="lg-menu-lbl">Interfaz y Dev</div>
@@ -4264,8 +4266,9 @@ main {
       <button class="modal-copy-btn" id="modal-copy-py">Python \N{}</button>
       <button class="modal-copy-btn" id="modal-copy-json">JSON \uXXXX</button>
     </div>
-    <div style="margin-top:10px">
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
       <button class="modal-fav-btn" id="modal-fav-btn">★ Añadir a favoritos</button>
+      <a id="modal-detail-link" href="/search.html" target="_blank" style="display:block;text-align:center;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-family:'Plus Jakarta Sans','Syne',sans-serif;font-size:12px;font-weight:700;text-decoration:none;transition:border-color .15s,color .15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">Ver página de detalle →</a>
     </div>
   </div>
 </div>
@@ -5421,6 +5424,18 @@ function openModal(sym, cp, fontClass, noCopy = false) {
       }
     });
   };
+
+  const detailLink = document.getElementById("modal-detail-link");
+  if (detailLink) {
+    const dp = new URLSearchParams();
+    dp.set("search-content", hex);
+    dp.set("unicode", "U+" + hex);
+    dp.set("decimal", cp);
+    dp.set("caracter", sym);
+    const uname = getUnicodeName(cp);
+    if (uname && !uname.startsWith("U+")) dp.set("nombre", uname);
+    detailLink.href = "/search.html?" + dp.toString();
+  }
 
   document.getElementById("info-modal").classList.add("open");
 }
@@ -12471,32 +12486,45 @@ if ('serviceWorker' in navigator) {
 
     if (Array.isArray(items) && items.length > 0) {
       const grid = document.createElement('div');
-      grid.className = 'ai-copy-grid';
+      grid.className = 'grid ai-box-grid';
       items.forEach(it => {
-        const card = document.createElement('div');
-        card.className = 'ai-copy-card';
-        const isSnippet = [...it.value].length > 5;
-        card.innerHTML = `
-          <div class="ai-card-val${isSnippet ? ' is-snippet' : ''}">${esc(it.value)}</div>
-          <div class="ai-card-title">${esc(it.title || '')}</div>
-          <div class="ai-card-code">${esc(it.code || '')}</div>
-          ${it.desc ? `<div class="ai-card-desc">${esc(it.desc)}</div>` : ''}
-          <button type="button" class="ai-card-btn">Copiar</button>
-        `;
-        const btn = card.querySelector('.ai-card-btn');
-        const doCopy = (e) => {
-          e?.stopPropagation();
-          navigator.clipboard?.writeText(it.value);
-          card.classList.add('copied');
-          btn.textContent = '✓ Copiado';
-          if (typeof showToast === 'function') showToast('Copiado: ' + it.value, 'success', 1400);
-          setTimeout(() => { card.classList.remove('copied'); btn.textContent = 'Copiar'; }, 1300);
-        };
-        card.addEventListener('click', doCopy);
-        btn.addEventListener('click', doCopy);
-        grid.appendChild(card);
+        const val = String(it.value || '');
+        if (!val) return;
+        const cps = [...val];
+        const cp = cps[0]?.codePointAt(0) || 0;
+        let box;
+        if (typeof createBox === 'function') {
+          box = createBox(val, cp, '');
+          const symEl = box.querySelector('.symbol');
+          const nameEl = box.querySelector('.sym-name');
+          if (symEl && cps.length > 3) symEl.classList.add('ai-sym-snippet');
+          if (nameEl && it.title && (cps.length > 1 || nameEl.textContent.startsWith('U+'))) {
+            nameEl.textContent = it.title;
+          }
+          if (it.title || it.desc) {
+            box.title = [it.title, it.code, it.desc].filter(Boolean).join(' · ');
+          }
+        } else {
+          box = document.createElement('div');
+          box.className = 'box';
+          box.textContent = val;
+        }
+        grid.appendChild(box);
       });
       wrap.appendChild(grid);
+
+      if (items.length > 1) {
+        const copyAll = document.createElement('button');
+        copyAll.type = 'button';
+        copyAll.className = 'lg-menu-chip';
+        copyAll.textContent = `📋 Copiar los ${items.length} resultados`;
+        copyAll.onclick = () => {
+          navigator.clipboard?.writeText(items.map(x => x.value).join(' '));
+          copyAll.textContent = '✓ Todos copiados';
+          setTimeout(() => { copyAll.textContent = `📋 Copiar los ${items.length} resultados`; }, 1300);
+        };
+        wrap.appendChild(copyAll);
+      }
     }
     aiMsgsEl.appendChild(wrap);
     aiMsgsEl.scrollTop = aiMsgsEl.scrollHeight;
