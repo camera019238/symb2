@@ -1,4 +1,4 @@
-const CACHE_NAME = "simbolos-v9";
+const CACHE_NAME = "simbolos-v10";
 const STATIC_ASSETS = [
   "/",
   "/index.html",

@@ -13,6 +13,11 @@
       : 'simbolos';
 
   const IS_CHROMEBOOK = /\bCrOS\b/i.test(navigator.userAgent || '');
+  const IS_IPAD_OR_IOS = /iPad|iPhone|iPod/i.test(navigator.userAgent || '')
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    || /CriOS/i.test(navigator.userAgent || '');
+  const SUPPORTS_DOC_PIP = 'documentPictureInPicture' in window
+    && typeof window.documentPictureInPicture?.requestWindow === 'function';
   const LS = {
     theme: 'sym_theme',
     glass: 'sym_glass_cfg',
@@ -143,14 +148,22 @@
     return Promise.resolve(fallbackCopy(text));
   }
   function fallbackCopy(text) {
+    const prev = document.activeElement;
     try {
       const ta = document.createElement('textarea');
       ta.value = text;
-      ta.style.cssText = 'position:fixed;top:-999px;left:-999px;opacity:0';
+      ta.setAttribute('readonly', '');
+      ta.contentEditable = 'true';
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px';
       document.body.appendChild(ta);
-      ta.focus(); ta.select();
+      ta.focus({ preventScroll: true });
+      ta.select();
+      try { ta.setSelectionRange(0, 999999); } catch {}
       document.execCommand('copy');
       document.body.removeChild(ta);
+      if (prev && prev !== ta && prev.isConnected && typeof prev.focus === 'function') {
+        try { prev.focus({ preventScroll: true }); } catch {}
+      }
     } catch {}
   }
 
@@ -672,6 +685,8 @@
       border-bottom: 1px solid var(--border);
       cursor: move;
       user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
       font-size: 12px;
       font-weight: 700;
     }
@@ -779,6 +794,9 @@
     .box:hover .pip-pin-btn, .pip-pin-btn.pinned, .pip-pin-btn:focus-visible { opacity: 1; }
     .pip-pin-btn:hover { background: var(--accent-lo); color: var(--accent); }
     .pip-pin-btn.pinned { color: var(--accent); background: var(--accent-lo); }
+    @media (pointer: coarse) {
+      .pip-pin-btn { width: 26px; height: 26px; font-size: 12px; opacity: 0.72; }
+    }
 
     /* Toast */
     #hub-toast {
@@ -1064,10 +1082,14 @@
 
   function triggerInsert(sym) {
     const insertedLocal = insertTextIntoField(sym, lastFocusedField);
-    copySilent(sym);
+    if (!insertedLocal) {
+      copySilent(sym);
+    } else if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(sym).catch(() => {});
+    }
     bc?.postMessage({ type: 'insert', value: sym });
     if (insertedLocal) hubToast('Insertado: ' + sym);
-    else hubToast('Copiado (Ctrl+V para pegar): ' + sym);
+    else hubToast(IS_IPAD_OR_IOS ? 'Copiado para pegar: ' + sym : 'Copiado (Ctrl+V para pegar): ' + sym);
   }
   window.__hubInsertSymbol = triggerInsert;
 
@@ -1123,6 +1145,252 @@
     if (dockB) dockB.textContent = isPlaying ? '❚❚' : '▶';
   }
 
+  /* ── NATIVE VIDEO PIP FOR IPAD CHROME / SAFARI (canvas -> video stream) ── */
+  let vpipCanvas = null;
+  let vpipVideo = null;
+  let vpipStream = null;
+  let vpipTimer = null;
+  let vpipActiveIdx = 0;
+
+  function ensureVideoPipEls() {
+    if (!vpipCanvas) {
+      vpipCanvas = document.createElement('canvas');
+      vpipCanvas.width = 640;
+      vpipCanvas.height = 400;
+    }
+    if (!vpipVideo) {
+      vpipVideo = document.createElement('video');
+      vpipVideo.muted = true;
+      vpipVideo.defaultMuted = true;
+      vpipVideo.playsInline = true;
+      vpipVideo.autoplay = true;
+      vpipVideo.setAttribute('playsinline', '');
+      vpipVideo.setAttribute('webkit-playsinline', '');
+      vpipVideo.setAttribute('muted', '');
+      vpipVideo.setAttribute('aria-hidden', 'true');
+      vpipVideo.style.cssText = 'position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1';
+      document.body.appendChild(vpipVideo);
+
+      const stopLoop = () => {
+        if (vpipTimer) { clearInterval(vpipTimer); vpipTimer = null; }
+        syncPipAudioButtons();
+      };
+      vpipVideo.addEventListener('leavepictureinpicture', stopLoop);
+      vpipVideo.addEventListener('webkitpresentationmodechanged', () => {
+        if (vpipVideo.webkitPresentationMode !== 'picture-in-picture') stopLoop();
+        else syncPipAudioButtons();
+      });
+    }
+    return { canvas: vpipCanvas, video: vpipVideo };
+  }
+
+  function isVideoPipActive() {
+    if (!vpipVideo) return false;
+    return document.pictureInPictureElement === vpipVideo
+      || vpipVideo.webkitPresentationMode === 'picture-in-picture';
+  }
+
+  function drawPipCanvas() {
+    if (!vpipCanvas) return;
+    const ctx = vpipCanvas.getContext('2d');
+    if (!ctx) return;
+    const W = vpipCanvas.width, H = vpipCanvas.height;
+    const theme = localStorage.getItem(LS.theme) || 'auto';
+    const isLight = theme === 'light' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const bg = isLight ? '#f4f2ee' : '#0b0e18';
+    const cardBg = isLight ? '#ffffff' : '#161c2c';
+    const border = isLight ? '#d8d2c7' : '#29324d';
+    const text = isLight ? '#171411' : '#f1f3fa';
+    const muted = isLight ? '#6a6258' : '#96a0c4';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#6366f1';
+
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Header strip
+    ctx.fillStyle = cardBg;
+    ctx.fillRect(0, 0, W, 52);
+    ctx.fillStyle = border;
+    ctx.fillRect(0, 52, W, 1);
+
+    ctx.fillStyle = accent;
+    ctx.font = '700 20px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Símbolos · PiP', 24, 27);
+
+    const len = pipQueue.length;
+    if (len > 0 && vpipActiveIdx >= len) vpipActiveIdx = 0;
+    if (len > 0 && vpipActiveIdx < 0) vpipActiveIdx = len - 1;
+
+    ctx.fillStyle = muted;
+    ctx.font = '600 16px "DM Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(len ? `${vpipActiveIdx + 1} / ${len}` : '0 símbolos', W - 24, 27);
+
+    if (!len) {
+      ctx.fillStyle = muted;
+      ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Añade símbolos con 📌 para verlos aquí', W / 2, H / 2);
+      return;
+    }
+
+    const cur = pipQueue[vpipActiveIdx];
+    const cpHex = 'U+' + (cur.cp || [...cur.sym][0]?.codePointAt(0) || 0).toString(16).toUpperCase().padStart(4, '0');
+
+    // Spotlight active card
+    const sx = 24, sy = 70, sw = W - 48, sh = 196;
+    ctx.fillStyle = cardBg;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2.5;
+    if (ctx.roundRect) {
+      ctx.beginPath(); ctx.roundRect(sx, sy, sw, sh, 18); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillRect(sx, sy, sw, sh); ctx.strokeRect(sx, sy, sw, sh);
+    }
+
+    ctx.fillStyle = text;
+    ctx.font = `400 104px ${SYM_FONT_STACK}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(cur.sym, W / 2, sy + 88);
+
+    ctx.fillStyle = accent;
+    ctx.font = '700 20px "DM Mono", monospace';
+    ctx.fillText(cpHex, W / 2, sy + 150);
+
+    ctx.fillStyle = muted;
+    ctx.font = '600 18px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText((cur.label || '').slice(0, 34), W / 2, sy + 176);
+
+    // Bottom grid strip showing selected symbols
+    const maxShow = Math.min(len, 6);
+    const gap = 10;
+    const totalW = W - 48;
+    const cw = (totalW - gap * (maxShow - 1)) / maxShow;
+    const cy = 286, ch = 88;
+    const startIdx = Math.max(0, Math.min(len - maxShow, vpipActiveIdx - Math.floor(maxShow / 2)));
+
+    for (let i = 0; i < maxShow; i++) {
+      const idx = startIdx + i;
+      const item = pipQueue[idx];
+      const cx = 24 + i * (cw + gap);
+      const isCur = idx === vpipActiveIdx;
+      ctx.fillStyle = isCur ? accent : cardBg;
+      ctx.strokeStyle = isCur ? accent : border;
+      ctx.lineWidth = 1.5;
+      if (ctx.roundRect) {
+        ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 12); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillRect(cx, cy, cw, ch); ctx.strokeRect(cx, cy, cw, ch);
+      }
+      ctx.fillStyle = isCur ? '#ffffff' : text;
+      ctx.font = `400 40px ${SYM_FONT_STACK}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(item.sym, cx + cw / 2, cy + ch / 2 + 2);
+    }
+
+    // Update MediaSession metadata so iPadOS PiP displays current symbol info
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: `${cur.sym}  ${cur.label || cpHex}`,
+          artist: `Símbolos · ${cpHex}`,
+          album: 'PiP Flotante'
+        });
+      } catch {}
+    }
+  }
+
+  function setupVideoPipMediaSession() {
+    if (!('mediaSession' in navigator)) return;
+    const prev = () => {
+      if (!pipQueue.length) return;
+      vpipActiveIdx = (vpipActiveIdx - 1 + pipQueue.length) % pipQueue.length;
+      drawPipCanvas();
+    };
+    const next = () => {
+      if (!pipQueue.length) return;
+      vpipActiveIdx = (vpipActiveIdx + 1) % pipQueue.length;
+      drawPipCanvas();
+    };
+    try { navigator.mediaSession.setActionHandler('previoustrack', prev); } catch {}
+    try { navigator.mediaSession.setActionHandler('nexttrack', next); } catch {}
+    try { navigator.mediaSession.setActionHandler('seekbackward', prev); } catch {}
+    try { navigator.mediaSession.setActionHandler('seekforward', next); } catch {}
+    try { navigator.mediaSession.setActionHandler('play', () => { vpipVideo?.play?.().catch(() => {}); }); } catch {}
+    try { navigator.mediaSession.setActionHandler('pause', () => { vpipVideo?.pause?.(); }); } catch {}
+  }
+
+  async function openVideoPiP() {
+    const { canvas, video } = ensureVideoPipEls();
+    if (isVideoPipActive()) {
+      try {
+        if (document.pictureInPictureElement === video) await document.exitPictureInPicture();
+        else if (typeof video.webkitSetPresentationMode === 'function') video.webkitSetPresentationMode('inline');
+      } catch {}
+      return;
+    }
+
+    drawPipCanvas();
+    if (!canvas.captureStream) {
+      hubToast('Tu navegador no permite PiP de sistema; usa el dock flotante.');
+      ensurePipDock();
+      document.getElementById('hub-pip-dock')?.classList.add('open');
+      renderPipWindow();
+      return;
+    }
+
+    try {
+      if (!vpipStream || !vpipStream.active) {
+        vpipStream = canvas.captureStream(5);
+        video.srcObject = vpipStream;
+      }
+      setupVideoPipMediaSession();
+      if (!vpipTimer) vpipTimer = setInterval(drawPipCanvas, 650);
+
+      // Must call play() inside the tap gesture on iPadOS WebKit
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        await playPromise;
+      }
+
+      // Wait briefly for first frame metadata if WebKit hasn't populated it yet
+      if (video.readyState < 1) {
+        await new Promise(resolve => {
+          const done = () => { video.removeEventListener('loadedmetadata', done); resolve(); };
+          video.addEventListener('loadedmetadata', done, { once: true });
+          setTimeout(done, 450);
+        });
+      }
+
+      drawPipCanvas();
+
+      if (typeof video.webkitSupportsPresentationMode === 'function'
+          && video.webkitSupportsPresentationMode('picture-in-picture')) {
+        video.webkitSetPresentationMode('picture-in-picture');
+        hubToast('PiP de iPad activo sobre otras apps');
+        return;
+      }
+      if (document.pictureInPictureEnabled && typeof video.requestPictureInPicture === 'function') {
+        await video.requestPictureInPicture();
+        hubToast('PiP de sistema activo sobre otras pestañas');
+        return;
+      }
+      throw new Error('Video PiP unsupported');
+    } catch (err) {
+      console.warn('[VideoPiP] fallback:', err?.message || err);
+      if (vpipTimer) { clearInterval(vpipTimer); vpipTimer = null; }
+      ensurePipDock();
+      document.getElementById('hub-pip-dock')?.classList.add('open');
+      renderPipWindow();
+      hubToast('PiP de sistema no disponible aquí; dock táctil abierto');
+    }
+  }
+  window.__openVideoPiP = openVideoPiP;
+
   function renderPipWindow() {
     if (pipWindow && !pipWindow.closed) {
       const grid = pipWindow.document.getElementById('pip-grid');
@@ -1134,11 +1402,14 @@
       renderPipGridInto(document, dockGrid);
       syncPipAudioButtons();
     }
+    if (vpipCanvas && (isVideoPipActive() || vpipTimer)) {
+      drawPipCanvas();
+    }
   }
 
   async function openInteractivePiP() {
-    // 1. Try native Document Picture-in-Picture API (floats across OTHER tabs & apps on Chrome / Chromebook!)
-    if ('documentPictureInPicture' in window && window.documentPictureInPicture?.requestWindow) {
+    // 1. Try native Document Picture-in-Picture API (floats HTML buttons across OTHER tabs & apps on Desktop Chrome / Chromebook / Edge)
+    if (SUPPORTS_DOC_PIP) {
       try {
         if (pipWindow && !pipWindow.closed) {
           pipWindow.focus?.();
@@ -1244,11 +1515,15 @@
       }
     }
 
-    // 2. Clean in-page floating PiP dock fallback
+    // 2. iPad Chrome / WebKit / fallback: open touch-ready interactive dock + 1-tap system Video PiP button
     ensurePipDock();
     document.getElementById('hub-pip-dock')?.classList.add('open');
     renderPipWindow();
-    hubToast('PiP flotante abierto (con sync multi-pestaña)');
+    if (IS_IPAD_OR_IOS) {
+      hubToast('Dock táctil abierto · Pulsa «📺 Flotar» para PiP sobre apps');
+    } else {
+      hubToast('Dock PiP abierto (sincronizado entre pestañas)');
+    }
   }
   window.__openInteractivePiP = openInteractivePiP;
 
@@ -1258,53 +1533,86 @@
     dock.id = 'hub-pip-dock';
     dock.innerHTML = `
       <div class="hub-pip-hdr" id="hub-pip-drag">
-        <span>PiP · Símbolos seleccionados</span>
-        <div style="display:flex;gap:5px">
-          <button type="button" class="hub-quick-btn" id="hub-dock-audio" style="min-height:26px;padding:2px 8px;font-size:11px">▶</button>
-          <button type="button" class="hub-quick-btn" id="hub-dock-close" style="min-height:26px;padding:2px 8px;font-size:11px">✕</button>
+        <span>PiP · Símbolos</span>
+        <div style="display:flex;gap:5px;align-items:center">
+          <button type="button" class="hub-quick-btn" id="hub-dock-vpip" title="Abrir PiP nativo sobre otras apps y pestañas" style="min-height:28px;padding:2px 9px;font-size:11px">📺 Flotar</button>
+          <button type="button" class="hub-quick-btn" id="hub-dock-audio" title="Reproducir / pausar loop" style="min-height:28px;padding:2px 8px;font-size:11px">▶</button>
+          <button type="button" class="hub-quick-btn" id="hub-dock-close" title="Cerrar" style="min-height:28px;padding:2px 8px;font-size:11px">✕</button>
         </div>
       </div>
       <div class="hub-pip-body" id="hub-pip-dock-grid"></div>
+      <div style="padding:0 10px 8px;display:flex;gap:6px">
+        <input type="text" id="hub-dock-add-inp" placeholder="Añadir símbolo…" style="flex:1;min-width:0;padding:6px 9px;border-radius:9px;border:1px solid var(--border);background:var(--bg2);color:var(--text);font-family:${SYM_FONT_STACK};font-size:14px;outline:none">
+        <button type="button" class="hub-quick-btn" id="hub-dock-add-btn" style="min-height:32px;padding:4px 10px;font-size:13px">+</button>
+      </div>
       <div class="hub-pip-foot">
-        <button type="button" class="sp-action primary" id="hub-dock-all" style="flex:1;min-height:32px;padding:5px 8px;font-size:11.5px">Insertar todos</button>
-        <button type="button" class="sp-action" id="hub-dock-clear" style="min-height:32px;padding:5px 10px;font-size:11.5px">Limpiar</button>
+        <button type="button" class="sp-action primary" id="hub-dock-all" style="flex:1;min-height:34px;padding:5px 8px;font-size:11.5px">Insertar todos</button>
+        <button type="button" class="sp-action" id="hub-dock-clear" style="min-height:34px;padding:5px 10px;font-size:11.5px">Limpiar</button>
       </div>
     `;
     document.body.appendChild(dock);
-    // Patch card classes inside dock to reuse styles
     const dockStyle = document.createElement('style');
     dockStyle.textContent = `
       #hub-pip-dock .pip-card { background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:9px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative; }
       #hub-pip-dock .pip-glyph { font-family:${SYM_FONT_STACK};font-size:26px;line-height:1.1;min-height:30px;word-break:break-word;text-align:center; }
       #hub-pip-dock .pip-lbl { font-size:9px;color:var(--text2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
-      #hub-pip-dock .pip-ins { width:100%;padding:4px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-size:10px;font-weight:700;cursor:pointer; }
-      #hub-pip-dock .pip-del { position:absolute;top:2px;right:2px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:11px; }
+      #hub-pip-dock .pip-ins { width:100%;padding:5px 4px;border-radius:7px;border:none;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;cursor:pointer;min-height:28px; }
+      #hub-pip-dock .pip-del { position:absolute;top:2px;right:2px;border:none;background:transparent;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 5px; }
     `;
     document.head.appendChild(dockStyle);
 
     dock.querySelector('#hub-dock-close').onclick = () => dock.classList.remove('open');
     dock.querySelector('#hub-dock-audio').onclick = () => toggleAudio();
+    dock.querySelector('#hub-dock-vpip').onclick = () => openVideoPiP();
     dock.querySelector('#hub-dock-all').onclick = () => triggerInsert(pipQueue.map(x => x.sym).join(''));
     dock.querySelector('#hub-dock-clear').onclick = () => { pipQueue = []; savePipQueue(); };
 
-    // Simple draggable header
+    const dInp = dock.querySelector('#hub-dock-add-inp');
+    const doDockAdd = () => { if (dInp.value.trim()) { addToPipQueue(dInp.value.trim()); dInp.value = ''; } };
+    dock.querySelector('#hub-dock-add-btn').onclick = doDockAdd;
+    dInp.addEventListener('keydown', e => { if (e.key === 'Enter') doDockAdd(); });
+
+    // Draggable header supporting both desktop Pointer Events and iPadOS Touch Events
     const drag = dock.querySelector('#hub-pip-drag');
     let dx = 0, dy = 0, dragging = false;
+    const clampMove = (clientX, clientY) => {
+      const vw = window.visualViewport?.width || window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const left = Math.max(8, Math.min(vw - dock.offsetWidth - 8, clientX - dx));
+      const top  = Math.max(8, Math.min(vh - 64, clientY - dy));
+      dock.style.left = left + 'px';
+      dock.style.top = top + 'px';
+      dock.style.right = 'auto';
+      dock.style.bottom = 'auto';
+    };
+
     drag.addEventListener('pointerdown', e => {
-      if (e.target.closest('button')) return;
+      if (e.target.closest('button') || e.pointerType === 'touch') return;
       dragging = true;
       const r = dock.getBoundingClientRect();
       dx = e.clientX - r.left; dy = e.clientY - r.top;
       drag.setPointerCapture?.(e.pointerId);
     });
     drag.addEventListener('pointermove', e => {
-      if (!dragging) return;
-      dock.style.left = Math.max(8, Math.min(window.innerWidth - dock.offsetWidth - 8, e.clientX - dx)) + 'px';
-      dock.style.top = Math.max(8, Math.min(window.innerHeight - 60, e.clientY - dy)) + 'px';
-      dock.style.right = 'auto';
-      dock.style.bottom = 'auto';
+      if (!dragging || e.pointerType === 'touch') return;
+      clampMove(e.clientX, e.clientY);
     });
     drag.addEventListener('pointerup', () => { dragging = false; });
+
+    drag.addEventListener('touchstart', e => {
+      if (e.target.closest('button') || !e.touches.length) return;
+      const t = e.touches[0];
+      const r = dock.getBoundingClientRect();
+      dragging = true;
+      dx = t.clientX - r.left; dy = t.clientY - r.top;
+    }, { passive: true });
+    drag.addEventListener('touchmove', e => {
+      if (!dragging || !e.touches.length) return;
+      e.preventDefault();
+      clampMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: false });
+    drag.addEventListener('touchend', () => { dragging = false; }, { passive: true });
+    drag.addEventListener('touchcancel', () => { dragging = false; }, { passive: true });
   }
 
   /* ── SYNC CARD PIN BUTTONS & SELECTION MODE ── */
@@ -1584,9 +1892,14 @@
 
             <!-- 5. PIP INTERACTIVO -->
             <div class="sp-pane" id="sp-pane-pip">
-              <div class="sp-notice">
-                <span>Ventana flotante interactiva con tus símbolos seleccionados y botones «Insertar» para usar en otras pestañas.</span>
-                <button type="button" class="sp-action primary" id="sp-pip-launch">⧉ Abrir PiP en otra pestaña</button>
+              <div class="sp-notice" style="flex-wrap:wrap;gap:10px">
+                <span style="flex:1;min-width:200px">${SUPPORTS_DOC_PIP
+                  ? 'Ventana flotante interactiva con tus símbolos seleccionados y botones «Insertar» para usar en otras pestañas.'
+                  : 'En iPadOS (Chrome/Safari) el sistema solo permite vídeo en PiP externo: usa «PiP sobre otras apps» para verlo flotando en todo el iPad, o el dock táctil con botones «Insertar».'}</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="sp-action primary" id="sp-pip-launch">${SUPPORTS_DOC_PIP ? '⧉ Abrir PiP interactivo' : '⧉ Dock táctil (Insertar)'}</button>
+                  <button type="button" class="sp-action" id="sp-pip-video-launch">📺 PiP sobre otras apps</button>
+                </div>
               </div>
               <div class="sp-toggle-row">
                 <div class="sp-toggle-info"><strong>Modo selección rápida</strong><span>Al activarlo, pulsar cualquier símbolo lo añade al PiP.</span></div>
@@ -1910,6 +2223,7 @@
 
     // PiP
     document.getElementById('sp-pip-launch')?.addEventListener('click', () => { closePanel(); openInteractivePiP(); });
+    document.getElementById('sp-pip-video-launch')?.addEventListener('click', () => { closePanel(); openVideoPiP(); });
     document.getElementById('sp-sw-selmode')?.addEventListener('click', e => {
       const on = document.body.classList.toggle('hub-select-mode');
       e.currentTarget.setAttribute('aria-checked', String(on));
