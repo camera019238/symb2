@@ -4267,7 +4267,10 @@ main {
       <button class="modal-copy-btn" id="modal-copy-json">JSON \uXXXX</button>
     </div>
     <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
-      <button class="modal-fav-btn" id="modal-fav-btn">★ Añadir a favoritos</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="modal-fav-btn" id="modal-fav-btn" style="flex:1">★ Añadir a favoritos</button>
+        <button class="modal-fav-btn" id="modal-pip-btn" style="flex:0 0 auto;padding:0 14px" title="Añadir a la ventana PiP flotante">+ ⧉ PiP</button>
+      </div>
       <a id="modal-detail-link" href="/search.html" target="_blank" style="display:block;text-align:center;padding:9px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);font-family:'Plus Jakarta Sans','Syne',sans-serif;font-size:12px;font-weight:700;text-decoration:none;transition:border-color .15s,color .15s" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text2)'">Ver página de detalle →</a>
     </div>
   </div>
@@ -5404,6 +5407,15 @@ function openModal(sym, cp, fontClass, noCopy = false) {
 
   document.getElementById("modal-copy-py").onclick     = () => copyWithFeedback("\\N{" + getUnicodeName(cp) + "}", document.getElementById("modal-copy-py"));
   document.getElementById("modal-copy-json").onclick   = () => { const j = cp > 0xFFFF ? "\\u{"+hex+"}" : "\\u"+hex.padStart(4,"0"); copyWithFeedback(j, document.getElementById("modal-copy-json")); };
+
+  const pipBtn = document.getElementById("modal-pip-btn");
+  if (pipBtn) {
+    pipBtn.onclick = () => {
+      if (typeof window.__pipQueueAdd === "function") window.__pipQueueAdd(sym, cp, getUnicodeName(cp));
+      pipBtn.textContent = "✓ En PiP";
+      setTimeout(() => { pipBtn.textContent = "+ ⧉ PiP"; }, 1000);
+    };
+  }
 
   // ── FAV BUTTON in modal ──
   const favBtn = document.getElementById("modal-fav-btn");
@@ -12254,7 +12266,7 @@ if ('serviceWorker' in navigator) {
       const blocks = [...wrap.children].filter(el => el.querySelector(':scope > p.section-title'));
       if (!blocks.length) return;
 
-      let nav = null, menuList = null, allColBtn = null;
+      let nav = null, allColBtn = null;
       if (blocks.length >= 2) {
         nav = document.createElement('div');
         nav.className = 'tools-sec-nav';
@@ -12265,20 +12277,6 @@ if ('serviceWorker' in navigator) {
 
         const controls = document.createElement('div');
         controls.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
-
-        const menuWrap = document.createElement('div');
-        menuWrap.className = 'lg-menu-wrap';
-        const menuBtn = document.createElement('button');
-        menuBtn.type = 'button';
-        menuBtn.className = 'lg-menu-btn';
-        menuBtn.setAttribute('aria-expanded', 'false');
-        menuBtn.innerHTML = '<span>☰ Ir a sección</span><span class="lg-chev">▾</span>';
-        const menuPop = document.createElement('div');
-        menuPop.className = 'lg-menu-pop right';
-        menuList = document.createElement('div');
-        menuList.className = 'lg-menu-scroll';
-        menuPop.appendChild(menuList);
-        menuWrap.append(menuBtn, menuPop);
 
         allColBtn = document.createElement('button');
         allColBtn.type = 'button';
@@ -12295,7 +12293,7 @@ if ('serviceWorker' in navigator) {
           allColBtn.textContent = allCollapsed ? '▸ Expandir todo' : '▾ Plegar todo';
         };
 
-        controls.append(menuWrap, allColBtn);
+        controls.append(allColBtn);
         nav.append(lbl, controls);
         wrap.insertBefore(nav, wrap.firstChild);
       }
@@ -12303,7 +12301,6 @@ if ('serviceWorker' in navigator) {
       blocks.forEach((blk, idx) => {
         const titleEl = blk.querySelector(':scope > p.section-title');
         if (!titleEl) return;
-        const rawTitle = titleEl.textContent.trim();
         const bar = document.createElement('div');
         bar.className = 'section-header-bar';
 
@@ -12326,23 +12323,6 @@ if ('serviceWorker' in navigator) {
 
         bar.append(left, colBtn);
         blk.insertBefore(bar, blk.firstChild);
-
-        if (menuList) {
-          const item = document.createElement('button');
-          item.type = 'button';
-          item.className = 'lg-menu-item';
-          item.innerHTML = `<span>${String(idx + 1).padStart(2, '0')}. ${rawTitle}</span>`;
-          item.onclick = () => {
-            closeToolsMenus(null);
-            blk.classList.remove('tool-sec-collapsed');
-            colBtn.textContent = '▾';
-            blk.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            blk.classList.remove('tool-sec-flash');
-            void blk.offsetWidth;
-            blk.classList.add('tool-sec-flash');
-          };
-          menuList.appendChild(item);
-        }
       });
     });
   }
@@ -12982,5 +12962,6 @@ function showToastConfirm(msg, onOk, onCancel) {
   });
 })();
 </script>
+<script src="/hub.js"></script>
 </body>
 </html>

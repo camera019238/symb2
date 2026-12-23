@@ -3508,6 +3508,7 @@ main {
         <div class="modal-hero-actions">
           <button class="modal-fav-btn" id="modal-fav-btn" style="flex:1">★ Añadir a favoritos</button>
           <button class="modal-fav-btn" id="modal-pin-btn" style="flex:0 0 auto;padding:0 14px">+ 📌 Al bloc</button>
+          <button class="modal-fav-btn" id="modal-pip-btn" style="flex:0 0 auto;padding:0 14px" title="Añadir a la ventana PiP flotante">+ ⧉ PiP</button>
           <button class="modal-fav-btn" id="modal-ai-btn" style="flex:1;background:color-mix(in srgb,#a855f7 14%,transparent);border-color:color-mix(in srgb,#a855f7 35%,transparent);color:var(--text)">✨ IA similares</button>
           <button class="modal-fav-btn" id="modal-share-btn" style="flex:0 0 auto;padding:0 14px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent)" onclick="(function(){ const sym=document.getElementById('modal-symbol').textContent.trim(); const cp=window._modalCurrentCp||0; const name=document.getElementById('modal-name').textContent.trim(); if(typeof shareSymbol==='function') shareSymbol(sym,cp,name); else if(navigator.share) navigator.share({title:sym+' '+name,text:sym+'\n'+name,url:location.href}); else navigator.clipboard?.writeText(sym); })()">↗</button>
         </div>
@@ -4345,6 +4346,14 @@ function openModal(sym, cp, fontClass, noCopy = false) {
       if (typeof window.__appendToScratchpad === "function") window.__appendToScratchpad(sym);
       pinBtn.textContent = "✓ Añadido";
       setTimeout(() => { pinBtn.textContent = "+ 📌 Al bloc"; }, 1000);
+    };
+  }
+  const pipBtn = document.getElementById("modal-pip-btn");
+  if (pipBtn) {
+    pipBtn.onclick = () => {
+      if (typeof window.__pipQueueAdd === "function") window.__pipQueueAdd(sym, cp, getUnicodeName(cp));
+      pipBtn.textContent = "✓ En PiP";
+      setTimeout(() => { pipBtn.textContent = "+ ⧉ PiP"; }, 1000);
     };
   }
   const aiBtn = document.getElementById("modal-ai-btn");
@@ -6578,22 +6587,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const cpEl = document.getElementById('welcome-random-cp');
     if (cpEl && cpEl.parentNode) cpEl.parentNode.appendChild(refreshBtn);
   }
-  // Toolbar hide on mobile
-  const te = document.getElementById('toolbar-extra');
-  if (te && window.innerWidth <= 600) {
-    te.style.display = 'none';
-    // Botón para mostrar/ocultar toolbar en mobile
+  // Botón mobile para abrir el panel único de Ajustes
+  const mobileBar = document.getElementById('mobile-bar');
+  if (mobileBar && window.innerWidth <= 600) {
     const showTbBtn = document.createElement('button');
     showTbBtn.className = 'mobile-bar-btn';
-    showTbBtn.title = 'Opciones';
+    showTbBtn.title = 'Ajustes';
     showTbBtn.style.cssText = 'font-size:9px';
-    showTbBtn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" width="20" height="20"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>Opciones';
+    showTbBtn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Ajustes';
     showTbBtn.onclick = () => {
-      const isHidden = te.style.display === 'none';
-      te.style.display = isHidden ? 'flex' : 'none';
+      if (typeof window.__openSettingsPanel === 'function') window.__openSettingsPanel('general');
     };
-    const mobileBar = document.getElementById('mobile-bar');
-    if (mobileBar) mobileBar.appendChild(showTbBtn);
+    mobileBar.appendChild(showTbBtn);
   }
 });
 
@@ -8918,18 +8923,9 @@ loadCLDR();
       badge.textContent = boxes.length + ' símbolos';
       left.appendChild(badge);
 
-      // Menú contextual discreto "⋯" por sección
-      const menuWrap = document.createElement('div');
-      menuWrap.className = 'lg-menu-wrap';
-      const menuBtn = document.createElement('button');
-      menuBtn.type = 'button';
-      menuBtn.className = 'sec-menu-btn';
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.title = 'Opciones de sección';
-      menuBtn.textContent = '⋯';
-
-      const menuPop = document.createElement('div');
-      menuPop.className = 'lg-menu-pop right';
+      // Acciones directas limpias sin menú desplegable
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:inline-flex;align-items:center;gap:4px';
 
       const filterDrawer = document.createElement('div');
       filterDrawer.className = 'sec-filter-drawer';
@@ -8961,40 +8957,30 @@ loadCLDR();
 
       const actFilter = document.createElement('button');
       actFilter.type = 'button';
-      actFilter.className = 'lg-menu-item';
-      actFilter.innerHTML = '<span>🔍 Filtrar sección</span>';
+      actFilter.className = 'section-act-btn';
+      actFilter.style.cssText = 'border:none;background:transparent;color:var(--text3);font-size:12px;padding:4px 8px;cursor:pointer';
+      actFilter.textContent = 'Filtrar';
       actFilter.onclick = () => {
-        closeAllMenus(null);
-        filterDrawer.classList.add('open');
-        setTimeout(() => filterInp.focus(), 20);
-      };
-
-      const actRand = document.createElement('button');
-      actRand.type = 'button';
-      actRand.className = 'lg-menu-item';
-      actRand.innerHTML = '<span>🎲 Símbolo aleatorio</span>';
-      actRand.onclick = () => {
-        closeAllMenus(null);
-        const cur = [...gridEl.querySelectorAll(':scope > .box:not(.sec-hidden)')];
-        if (cur.length) cur[Math.floor(Math.random() * cur.length)].click();
+        const open = filterDrawer.classList.toggle('open');
+        if (open) setTimeout(() => filterInp.focus(), 20);
       };
 
       const actCopy = document.createElement('button');
       actCopy.type = 'button';
-      actCopy.className = 'lg-menu-item';
-      actCopy.innerHTML = '<span>📋 Copiar todos</span>';
+      actCopy.className = 'section-act-btn';
+      actCopy.style.cssText = 'border:none;background:transparent;color:var(--text3);font-size:12px;padding:4px 8px;cursor:pointer';
+      actCopy.textContent = 'Copiar';
       actCopy.onclick = () => {
         const syms = [...gridEl.querySelectorAll(':scope > .box:not(.sec-hidden) .symbol')]
           .slice(0, 200).map(el => el.textContent).join(' ');
         if (!syms) return;
         navigator.clipboard?.writeText(syms);
-        actCopy.innerHTML = '<span>✓ Copiados</span>';
-        setTimeout(() => { actCopy.innerHTML = '<span>📋 Copiar todos</span>'; closeAllMenus(null); }, 700);
+        actCopy.textContent = '✓ Copiados';
+        setTimeout(() => { actCopy.textContent = 'Copiar'; }, 900);
       };
 
-      menuPop.append(actFilter, actRand, actCopy);
-      menuWrap.append(menuBtn, menuPop);
-      bar.appendChild(menuWrap);
+      actions.append(actFilter, actCopy);
+      bar.appendChild(actions);
 
       sec.insertBefore(bar, gridEl);
       sec.insertBefore(filterDrawer, gridEl);
@@ -9774,5 +9760,6 @@ loadCLDR();
   }
 })();
 </script>
+<script src="/hub.js"></script>
 </body>
 </html>

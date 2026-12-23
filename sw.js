@@ -1,4 +1,4 @@
-const CACHE_NAME = "simbolos-v8";
+const CACHE_NAME = "simbolos-v9";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -7,6 +7,8 @@ const STATIC_ASSETS = [
   "/download.html",
   "/tools.html",
   "/404.html",
+  "/hub.js",
+  "/audio/calm-loop.wav",
   "/info-resources/UnicodeData.txt",
   "/info-resources/Blocks.txt",
   "/info-resources/es.xml",

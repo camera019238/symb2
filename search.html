@@ -221,11 +221,12 @@ header {
 .hdr-inner {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 .logo {
   font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
@@ -1185,6 +1186,7 @@ main {
           <button type="button" class="act-btn primary" id="act-copy-sym">Copiar símbolo</button>
           <button type="button" class="act-btn" id="act-fav-btn">★ Favorito</button>
           <button type="button" class="act-btn" id="act-pin-btn">+ 📌 Al bloc</button>
+          <button type="button" class="act-btn" id="act-pip-btn" title="Añadir a la ventana PiP flotante">+ ⧉ PiP</button>
           <button type="button" class="act-btn" id="act-share-btn">↗ Compartir</button>
           <a class="act-btn" id="act-catalog-link" href="/simbolos.html">Ver en catálogo →</a>
         </div>
@@ -1827,6 +1829,15 @@ main {
     b.textContent = '✓ En el bloc';
     setTimeout(() => { b.textContent = '+ 📌 Al bloc'; }, 1200);
   });
+  document.getElementById('act-pip-btn')?.addEventListener('click', e => {
+    if (!currentDetail) return;
+    if (typeof window.__pipQueueAdd === 'function') {
+      window.__pipQueueAdd(currentDetail.sym, currentDetail.cp, getUnicodeName(currentDetail.cp));
+    }
+    const b = e.currentTarget;
+    b.textContent = '✓ En PiP';
+    setTimeout(() => { b.textContent = '+ ⧉ PiP'; }, 1200);
+  });
   document.getElementById('act-share-btn')?.addEventListener('click', async () => {
     if (!currentDetail) return;
     const { sym, cp } = currentDetail;
@@ -2339,5 +2350,6 @@ main {
   }
 })();
 </script>
+<script src="/hub.js"></script>
 </body>
 </html>
